@@ -17,7 +17,7 @@ toc:
 **Full Name** &nbsp;&nbsp;&nbsp;: Farid Adilazuarda \
 **Contact** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: [farid.adilazuarda@ed.ac.uk](mailto:farid.adilazuarda@ed.ac.uk) \
 **Focus** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: long-term memory in world models, efficient inference, and evaluation \
-**Group** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: [AToM: Adaptive Tokenization and Memory](https://atom-llm.github.io/)
+**Project** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: [AToM: Adaptive Tokenization and Memory](https://atom-llm.github.io/), led by Edoardo Ponti
 
 I am a PhD student at the University of Edinburgh advised by Edoardo Ponti, Alexandra Birch, and Ivan Titov. My work focuses on long-term memory mechanisms in world models, efficient inference, and evaluation for foundation models. From September to December 2026 I am a visiting researcher at EPFL, hosted by Antoine Bosselut.
 
@@ -30,7 +30,7 @@ I am a PhD student at the University of Edinburgh advised by Edoardo Ponti, Alex
 
 **Efficient Memory for Long-Context Inference** _(2026 - present)_
 
-- Studying adaptive memory compression for long-context foundation models, in the [AToM group](https://atom-llm.github.io/).
+- Studying adaptive memory compression for long-context foundation models, as part of the [AToM project](https://atom-llm.github.io/).
 - Latest preprint: [Training at Long Context via an Adaptive-Size Refreshable Memory](https://arxiv.org/abs/2612.10052) (RefMem), with Piotr Nawrot and Edoardo Ponti.
 - Focused on context retention, compression, and inference efficiency in long-context models.
 

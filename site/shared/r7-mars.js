@@ -3,10 +3,12 @@
    from sol 14 to sol 2,060, sped up, over the real ground (the USGS CTX height map, at 100 m). The rover sees
    the ground within 1 km. Where NASA's record ends, it drives on by itself, for as long as the page is open: each
    time toward the nearby spot the network knows least, a place it never saw or has forgotten, and across the map
-   only when everything near it is known. The sun crosses the sky about once a minute, so the shadows on the relief sweep
+   only when everything near it is known. It drives like the real rover would: never onto ground steeper than 20
+   degrees in this 100 m map (NASA's own route here never passes 21), slower uphill, and it stops to turn in place
+   for sharp turns. The sun crosses the sky about once a minute, so the shadows on the relief sweep
    slowly; it always lights the map from the top, because relief lit from below looks inside out. */
 (() => {
-  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, TRAIL = 300, NEAR = 4000; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; trail points kept (30 km); metres it looks around for its next goal
+  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, TRAIL = 300, NEAR = 4000, STEEP = Math.tan((20 * Math.PI) / 180), GIVEUP = 20; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; trail points kept (30 km); metres it looks around for its next goal; the steepest ground it drives on, as a gradient; seconds before it gives up on a goal it cannot reach
   let J, R, sol, cum, total, rand, view, box;
   const me = { i: 0, x: 0, y: 0, d: 0, obs: 0 };
   // after NASA's route: heading, distance driven on its own, the goal, seconds since it was picked, and the trail (a point every 100 m)
@@ -42,7 +44,7 @@
       let best = -Infinity;
       for (let q = 0; q < 160; q++) {
         const [x, y] = spot();
-        if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+        if (x < box[0] || x > box[2] || y < box[1] || y > box[3] || grade(x, y) > STEEP) continue;
         const s = 1 - R7.known(x, y) - (0.6 * Math.hypot(x - me.x, y - me.y)) / reach;
         if (s > best) { best = s; free.gx = x; free.gy = y; }
       }
@@ -52,18 +54,34 @@
     if (pick(near, NEAR) < 0.15) pick(() => view.toWorld(view.w * (0.05 + 0.9 * rand()), view.h * (0.05 + 0.9 * rand())), Math.hypot(view.w, view.h) * view.mpp);
     free.t = 0;
   }
-  // steer toward the goal, turning at most TURN radians a second, and pick a new goal once it is close, or once the
-  // network already knows it from what the rover saw on the way
+  // the steepness of the ground at (x, y), as a gradient: how far it tilts the rover, whichever way it faces
+  const grade = (x, y) => Math.hypot(J.at(x + 100, y) - J.at(x - 100, y), J.at(x, y + 100) - J.at(x, y - 100)) / 200;
+  // the steepest ground in the 300 m ahead along heading h
+  const ahead = (h) => Math.max(...[50, 100, 150, 200, 250, 300].map((m) => grade(me.x + m * Math.cos(h), me.y + m * Math.sin(h))));
+  // steer toward the goal along the nearest heading whose next 300 m is drivable, turning at most TURN radians a
+  // second, in place when the turn is sharp. Pick a new goal once it is close, once the network already knows it
+  // from what the rover saw on the way, or after GIVEUP seconds without reaching it.
   function drive(dt, metres) {
-    const want = Math.atan2(free.gy - me.y, free.gx - me.x), off = Math.atan2(Math.sin(want - free.h), Math.cos(want - free.h));
+    const want = Math.atan2(free.gy - me.y, free.gx - me.x);
+    let go = null, gentlest = Infinity;
+    for (let k = 0; k <= 12 && go === null; k++) for (const sign of k ? [1, -1] : [1]) {
+      const h = want + sign * k * 15 * deg, a = ahead(h);
+      if (a <= STEEP) { go = h; break; }
+      if (a < gentlest) { gentlest = a; free.out = h; }
+    }
+    if (go === null) go = free.out; // steep all round: the gentlest way out
+    const off = Math.atan2(Math.sin(go - free.h), Math.cos(go - free.h));
     free.h += Math.max(-TURN * dt, Math.min(TURN * dt, off));
+    const climb = (J.at(me.x + 100 * Math.cos(free.h), me.y + 100 * Math.sin(free.h)) - J.at(me.x, me.y)) / 100;
+    const steady = Math.abs(off) <= 45 * deg && (ahead(free.h) <= STEEP || go === free.out);
+    metres *= steady ? 1 - 0.6 * Math.min(1, Math.max(0, climb) / STEEP) : 0; // slower uphill; stop to turn in place
     me.x += metres * Math.cos(free.h);
     me.y += metres * Math.sin(free.h);
     free.d += metres;
     free.t += dt;
     const [tx, ty] = trail[trail.length - 1];
     if (Math.hypot(me.x - tx, me.y - ty) >= 100) { trail.push([me.x, me.y]); if (trail.length > TRAIL) trail.shift(); }
-    if (Math.hypot(free.gx - me.x, free.gy - me.y) < SEE / 2 || (free.t > 3 && R7.known(free.gx, free.gy) > 0.9)) goal();
+    if (Math.hypot(free.gx - me.x, free.gy - me.y) < SEE / 2 || (free.t > 3 && R7.known(free.gx, free.gy) > 0.9) || free.t > GIVEUP) goal();
   }
   const d = {
     seed: 37,

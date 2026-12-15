@@ -67,12 +67,16 @@ h2 small { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .paper-title, .post-item .post-title { color: var(--strong); font-weight: 400; }
 .teaser { margin: 0; }
 .teaser .when { color: var(--muted); font-size: 12px; }
-#talk .talk { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: start; }
-#talk figure { margin: 0; display: flex; flex-direction: column; gap: 6px; font: 12px var(--mono); }
-#talk img { width: 120px; height: 120px; object-fit: cover; border-radius: 4px; display: block; }
-#talk p { margin: 0; }
+/* the short bio for talks: closed until clicked, like ljvmiranda921.github.io/about */
+.talk-box { margin: 14px 0; }
+.talk-box summary { cursor: pointer; font-style: italic; color: var(--muted); }
+.talk-box summary:hover { color: var(--accent); }
+.talk-box .talk { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: start; margin-top: 12px; }
+.talk-box figure { margin: 0; display: flex; flex-direction: column; gap: 6px; font: 12px var(--mono); }
+.talk-box img { width: 120px; height: 120px; object-fit: cover; border-radius: 4px; display: block; }
+.talk-box p { margin: 0; }
 #work .sel { list-style: none; padding: 0; margin: 0; }
-@media (max-width: 600px) { #talk .talk { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .talk-box .talk { grid-template-columns: 1fr; } }
 .note { font-size: 12px; color: var(--muted); margin: 52px 0 0; }
 
 /* papers: the box that scrolls, in five styles */

@@ -1637,7 +1637,7 @@ window.SITE = {
         const [name, w, h, d] = ICONS[l.label];
         return `<a href="${l.href}" aria-label="${name}" title="${name}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg></a>`;
       })
-      .join("");
+      .join("") + `<a class="cv-link" href="${S.links.find((l) => l.label === "CV").href}">CV</a>`;
     // all the news, in a box that scrolls like the papers
     const newsList = $("newsList"), newsBox = document.createElement("div");
     newsBox.className = "scroller news-box";

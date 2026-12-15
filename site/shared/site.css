@@ -147,6 +147,7 @@ a:hover { text-decoration-color: var(--accent); }
 .links a { display: inline-flex; color: var(--muted); }
 .links a:hover { color: var(--accent); }
 .links svg { display: block; height: 19px; width: auto; fill: currentColor; }
+.links .cv-link { font: 700 13px/19px var(--mono); text-decoration: none; }
 section { margin-top: 48px; }
 h2 { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13.5px; }
 h2 b { color: var(--accent); font-weight: 400; margin-right: 6px; }
@@ -272,4 +273,9 @@ body.bare .page { visibility: hidden; }
 
 @media (max-width: 600px) {
   .dock { position: relative; left: auto; bottom: auto; width: fit-content; margin: -40px 18px 24px; }
+}
+/* fixed in the corner, the dock (up to 312 px from the left edge) would cover the text column (var(--w) wide, 24 px
+   padding) on screens under about 700 + 2 x (312 - 24) = 1276 px: there it sits under the page, in line with the text */
+@media (min-width: 601px) and (max-width: 1300px) {
+  .dock { position: relative; left: auto; bottom: auto; width: fit-content; margin: -60px 0 30px max(24px, calc((100vw - var(--w)) / 2 + 24px)); }
 }

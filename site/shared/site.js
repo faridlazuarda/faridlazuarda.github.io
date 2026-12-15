@@ -9,7 +9,7 @@ window.SITE = {
  "visiting": "Visiting researcher at EPFL, Sep to Dec 2026",
  "question": "What should a model remember, and how can it keep that memory under a tight compute budget?",
  "bioTalk": "Farid Adilazuarda is a PhD student in AI at the University of Edinburgh, advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, working on long-term memory in world models, efficient inference and evaluation as part of the AToM project. From September to December 2026, Farid is a visiting researcher at EPFL. Earlier, Farid was a research assistant at MBZUAI in Abu Dhabi and a visiting researcher at the UKP Lab at TU Darmstadt. Outside of work, Farid enjoys photography, diving and hiking.",
- "bioShort": "I'm advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, and I'm a visiting researcher at EPFL with Antoine Bosselut until December 2026. I work on memory in foundation models and world models, efficient inference, and evaluation.",
+ "bioShort": "I'm advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, and I'm a visiting researcher at EPFL with Antoine Bosselut until 31 December 2026. I work on memory in foundation models and world models, efficient inference, and evaluation.",
  "bio": [
   "I’m a PhD student at the <a href=\"https://www.ed.ac.uk/\">University of Edinburgh</a>, where I’m very fortunate to be advised by <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, <a href=\"https://sites.google.com/view/alexandra-birch/\">Alexandra Birch</a>, and <a href=\"http://ivan-titov.org/\">Ivan Titov</a>. I’m a member of the <a href=\"https://informatics.ed.ac.uk/ilcc\">Institute for Language, Cognition and Computation (ILCC)</a> and the <a href=\"https://edinburghnlp.inf.ed.ac.uk/\">Edinburgh NLP Group</a>, and I work on the <a href=\"https://atom-llm.github.io/\">AToM project</a> (Adaptive Tokenization and Memory) led by Edoardo Ponti. From September to December 2026 I’m a visiting researcher at <a href=\"https://www.epfl.ch/\">EPFL</a>, hosted by <a href=\"https://atcbosselut.github.io/\">Antoine Bosselut</a>.",
   "My research asks a big question: <strong>\"What should a model remember, and how can it keep that memory under a tight compute budget?\"</strong> I work on <strong>long-term memory mechanisms in world models</strong>, <strong>efficient inference</strong>, and <strong>evaluation</strong>. Currently, I study <strong>adaptive memory compression</strong> for long-context models (see <a href=\"https://arxiv.org/abs/2612.10052\">RefMem</a>), and I am building a culturally grounded video and world-model benchmark.",
@@ -121,7 +121,7 @@ window.SITE = {
  "posts": [
   {
    "slug": "refmem",
-   "status": "sample",
+   "status": "published",
    "date": "2026-12-10",
    "title": "Memory survives by being revisited",
    "summary": "A short tour of RefMem: why the KV cache should be refreshed instead of kept forever, and what that buys in training and serving.",
@@ -996,7 +996,7 @@ window.SITE = {
       : `<span class="post-title">${K.esc(p.title)}</span>`;
     const meta = [K.date(p.date), live ? `${K.minutes(p)} min read` : "not written yet"];
     if (o.tags !== false) meta.push(...p.tags.map((t) => `#${t}`));
-    return `<li class="post-item${live ? "" : " is-idea"}" data-status="${p.status}">${title}<div class="post-meta">${meta.map((m) => `<span>${m}</span>`).join("")}<span class="post-status">${p.status === "sample" ? "sample post" : "idea"}</span></div>${o.summary === false ? "" : `<p class="post-summary">${K.esc(p.summary)}</p>`}</li>`;
+    return `<li class="post-item${live ? "" : " is-idea"}" data-status="${p.status}">${title}<div class="post-meta">${meta.map((m) => `<span>${m}</span>`).join("")}${live ? "" : `<span class="post-status">idea</span>`}</div>${o.summary === false ? "" : `<p class="post-summary">${K.esc(p.summary)}</p>`}</li>`;
   };
   K.renderPosts = (el, o = {}) => {
     el.innerHTML = S.posts.map((p) => K.postHTML(p, o)).join("");
@@ -1097,7 +1097,7 @@ window.SITE = {
     throw new Error(`unknown block ${b.t}`);
   };
   K.articleHTML = (p, o = {}) =>
-    `<article class="post"><header class="post-head"><p class="post-kicker">${o.kicker || "Sample post, written from the RefMem paper to show how writing looks in this design"}</p><h1>${K.esc(p.title)}</h1><div class="post-meta"><span>${K.date(p.date, "day")}</span><span>${K.minutes(p)} min read</span>${p.tags.map((t) => `<span>#${t}</span>`).join("")}</div></header><div class="post-body">${p.blocks.map(K.blockHTML).join("")}</div><footer class="post-foot"><a href="#/">← back home</a></footer></article>`;
+    `<article class="post"><header class="post-head">${o.kicker ? `<p class="post-kicker">${o.kicker}</p>` : ""}<h1>${K.esc(p.title)}</h1><div class="post-meta"><span>${K.date(p.date, "day")}</span><span>${K.minutes(p)} min read</span>${p.tags.map((t) => `<span>#${t}</span>`).join("")}</div></header><div class="post-body">${p.blocks.map(K.blockHTML).join("")}</div><footer class="post-foot"><a href="#/">← back home</a></footer></article>`;
   K.route = ({ home, post, render }) => {
     const go = () => {
       const m = location.hash.match(/^#\/post\/([\w-]+)/);
@@ -1395,7 +1395,7 @@ window.SITE = {
   };
 
   /* ---------- the name, typed out as in Rollout ---------- */
-  const FUTURES = [" works on memory in world models", " asks what a model should remember", " is visiting EPFL until December", " is writing about refreshable memory"];
+  const FUTURES = [" works on memory in world models", " asks what a model should remember", " is visiting EPFL until 31 December", " is writing about refreshable memory"];
   R.type = (el) => {
     if (K.reduced) { el.textContent = FUTURES[0]; return; }
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1553,7 +1553,7 @@ window.SITE = {
       fade(box.querySelector(".scroller"));
     } else throw new Error(`unknown paper style ${style}`);
   };
-  Object.assign(R, { byYear, paperItem: item, fade }); // for the tokens slider of round 6
+  R.paperItem = item; // for the selected papers of the research page
 
   /* ---------- blog and life ---------- */
   // Ideas that are not written yet show only their title, so a summary never gives away findings that are not public.
@@ -1785,7 +1785,7 @@ window.SITE = {
     let lo = Infinity, hi = -Infinity;
     for (const v of truth) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const s = { net, mem, truth, belief, cover, ground, clock: 0, maps: 0, loss: NaN, errMem: NaN, errPast: NaN, errAll: NaN, onMap: () => {} };
-    let cursor = 0, lastMap = WARM_S - PERIOD, nextLog = 2000; // the first map comes after the warm-up
+    let cursor = 0, lastMap = WARM_S - PERIOD; // the first map comes after the warm-up
     s.setCap = (c) => mem.setCap(c);
     s.tick = (dt) => {
       s.clock += dt;
@@ -1797,10 +1797,6 @@ window.SITE = {
           const l = net.train(mem.xs, mem.ys, pick, BATCH);
           s.loss = Number.isNaN(s.loss) ? l : 0.97 * s.loss + 0.03 * l;
         } while (performance.now() - t0 < ms);
-        if (net.steps >= nextLog) {
-          nextLog += 2000;
-          console.log(`[background] step ${fmt(net.steps)} · loss ${s.loss.toFixed(4)} · memory ${fmt(mem.size)} of ${fmt(mem.cap)} tokens · error ${pct(s.errMem)} where it remembers, ${pct(s.errPast)} on all it has seen, ${pct(s.errAll)} on the whole world`);
-        }
       }
       if (cursor > 0 || s.clock - lastMap >= PERIOD) {
         const t0 = performance.now();
@@ -1919,9 +1915,11 @@ window.SITE = {
   };
 
   /* ---------- the tokens slider ----------
-     The slider sets a budget B in tokens. Every section starts as one line. Then, in a fixed order, the page adds
-     back what still fits in B: the bio, the invitation, the blog line, the news one item at a time and the papers
-     one at a time. It stops at the first thing that does not fit, so a bigger budget always shows more. */
+     The slider sets a budget B in tokens. The bio, the invitation and the blog line each start as one line. Then, in
+     a fixed order, the page adds back what still fits in B, and stops at the first thing that does not fit, so a
+     bigger budget always shows more. The news and the papers always show in full, so a visitor never misses a paper.
+     They used to shrink to one line each at small budgets, and the budget keeps the range it had then: the two lines
+     count at the bottom and the full lists at the top. The network's memory and the other pages depend on it. */
   const tokens = (el) => el.textContent.replace(/\s+/g, " ").trim().length / 4;
   const tokensOf = (html) => { const d = document.createElement("div"); d.innerHTML = html; return tokens(d); };
   const alt = (base, html, cls = base.className) => {
@@ -1941,60 +1939,34 @@ window.SITE = {
     want.classList.add("swap");
   };
   function slider(o) {
-    const scholar = S.links.find((l) => l.label === "Scholar").href, post = S.posts.find((p) => p.blocks.length), ideas = S.posts.filter((p) => !p.blocks.length).length;
-    const papers = $("papers"), newsBox = document.querySelector("#news .news-box"), newsList = $("newsList"), bio = document.querySelector("#home .bio"), door = $("door"), teaser = $("teaser");
-    const list = R.byYear(), paperHTML = list.map(R.paperItem), newsHTML = S.news.map((n) => K.newsHTML(n, { emoji: o.emoji }));
+    const post = S.posts.find((p) => p.blocks.length), ideas = S.posts.filter((p) => !p.blocks.length).length;
+    const bio = document.querySelector("#home .bio"), door = $("door"), teaser = $("teaser"), papers = $("papers"), newsBox = document.querySelector("#news .news-box");
     const forms = {
-      bio: [alt(bio, `<p>I work on what models should remember.</p>`), alt(bio, `<p>I'm a visiting researcher at EPFL until December 2026.</p><p class="q">${K.esc(S.question)}</p>`), bio],
+      bio: [alt(bio, `<p>I work on what models should remember.</p>`), alt(bio, `<p>I'm a visiting researcher at EPFL until 31 December 2026.</p><p class="q">${K.esc(S.question)}</p>`), bio],
       door: [alt(door, `<p>From an underrepresented group? I'm happy to talk: <a href="mailto:${S.email}">email me</a>.</p>`), door],
       teaser: [alt(teaser, `<a href="#/post/${post.slug}">${K.esc(post.title)}</a>${ideas ? `, and ${ideas} more on the way` : ""}.`), teaser],
-      news: [alt(newsBox, `<p class="one">latest: RefMem is out, ${K.date(S.news[0].date).toLowerCase()}.</p>`, ""), newsBox],
-      papers: [alt(papers, `<p class="one">${list.length} papers on memory, evaluation and multilingual NLP, all on <a href="${scholar}">Google Scholar</a>.</p>`, ""), alt(papers, `<div class="scroller" tabindex="0" aria-label="Newest papers, scrollable"><ul></ul></div><p class="hint"></p>`, ""), papers],
     };
-    const part = forms.papers[1], partList = part.querySelector("ul"), partHint = part.querySelector(".hint"), partCheck = R.fade(part.querySelector(".scroller")), newsCheck = R.fade(newsBox);
-    const newsHint = document.createElement("p"); // under a partial news list: how much more a bigger budget shows
-    newsHint.className = "hint";
-    newsBox.after(newsHint);
     const cost = {
       fixed: ["#home .new", "#news h2", "#research h2", "#writing h2"].reduce((a, q) => a + tokens(document.querySelector(q)), 0),
       bio: forms.bio.map(tokens), door: forms.door.map(tokens), teaser: forms.teaser.map(tokens),
-      newsOne: tokens(forms.news[0]), news: newsHTML.map(tokensOf),
-      papersOne: tokens(forms.papers[0]), papers: paperHTML.map(tokensOf), papersAll: tokens(papers),
+      lines: tokensOf(`<p>latest: RefMem is out, ${K.date(S.news[0].date).toLowerCase()}.</p><p>${S.papers.length} papers on memory, evaluation and multilingual NLP, all on Google Scholar.</p>`),
+      lists: tokens(newsBox) + tokens(papers),
     };
-    const sum = (a, k) => a.slice(0, k).reduce((x, y) => x + y, 0);
-    // st: bio 0..2, door 0..1, teaser 0..1, news and papers = how many items (0 is the one line; all papers is the full box with tabs)
-    const total = (st) => cost.fixed + cost.bio[st.bio] + cost.door[st.door] + cost.teaser[st.teaser]
-      + (st.news ? sum(cost.news, st.news) : cost.newsOne)
-      + (st.papers === list.length ? cost.papersAll : st.papers ? sum(cost.papers, st.papers) : cost.papersOne);
+    // st: bio 0..2, door 0..1, teaser 0..1; the two one-line forms stand in for the lists, as described above
+    const total = (st) => cost.fixed + cost.lines + cost.bio[st.bio] + cost.door[st.door] + cost.teaser[st.teaser];
     const ups = [["bio", 1], ["door", 1], ["teaser", 1], ["bio", 2]];
-    for (let k = 1; k <= Math.min(3, S.news.length); k++) ups.push(["news", k]);
-    for (let k = 1; k <= 8; k++) ups.push(["papers", k]);
-    for (let k = 4; k <= S.news.length; k++) ups.push(["news", k]);
-    for (let k = 9; k <= list.length; k++) ups.push(["papers", k]);
-    const none = { bio: 0, door: 0, teaser: 0, news: 0, papers: 0 }, full = { bio: 2, door: 1, teaser: 1, news: S.news.length, papers: list.length };
-    const lo = Math.ceil(total(none)), hi = Math.ceil(total(full));
+    const none = { bio: 0, door: 0, teaser: 0 }, full = { bio: 2, door: 1, teaser: 1 };
+    const lo = Math.ceil(total(none)), hi = Math.ceil(total(full) - cost.lines + cost.lists);
     const input = $("tokens"), out = $("tokensOut");
-    let now = { ...full, news: -1, papers: -1 }, first = true;
+    let first = true;
     const apply = () => {
       const B = Math.round(Math.exp(Math.log(lo) + ((Math.log(hi) - Math.log(lo)) * Number(input.value)) / Number(input.max)));
       const st = { ...none };
       for (const [key, v] of ups) { const next = { ...st, [key]: v }; if (total(next) > B) break; Object.assign(st, next); }
       for (const key of ["bio", "door", "teaser"]) show(forms[key], forms[key][st[key]], !first);
-      if (st.news !== now.news) {
-        show(forms.news, forms.news[st.news ? 1 : 0], !first);
-        if (st.news) { newsList.innerHTML = newsHTML.slice(0, st.news).join(""); newsCheck(); }
-        newsHint.hidden = !st.news || st.news === S.news.length;
-        newsHint.textContent = `The newest ${st.news} of ${S.news.length} news items. Slide the tokens up for more.`;
-      }
-      if (st.papers !== now.papers) {
-        const k = st.papers, f = k === list.length ? 2 : k ? 1 : 0;
-        show(forms.papers, forms.papers[f], !first);
-        if (f === 1) { partList.innerHTML = paperHTML.slice(0, k).join(""); partHint.textContent = `${k === 1 ? "The newest" : `The newest ${k}`} of ${list.length} papers. Slide the tokens up for more.`; partCheck(); }
-      }
-      now = st;
       first = false;
       X.budget = B;
-      X.pageTokens = total(st);
+      X.pageTokens = total(st) - cost.lines + cost.lists; // the text really on the page, lists included
       out.value = fmt(B);
       dispatchEvent(new Event("r6budget"));
     };
@@ -2006,7 +1978,7 @@ window.SITE = {
      The what? page, the blog and a post spend the same budget B. Headings, live numbers and buttons always stay. Then
      the other blocks come back in page order until the next one does not fit, and one line says how many are left. */
   const BLOCKS = "#work > :not(ul), #work ul.sel > li, .what > *, #blog > :not(ul, .shots), #blog ul.posts > li, #blog .shots > figure, #life > :not(.shots), #life .shots > figure, .post-head, .post-body > *, .post-foot";
-  const ALWAYS = "h1, h2, .lede, .post-head, .post-foot, .live, .controls";
+  const ALWAYS = "h1, h2, .lede, .post-head, .post-foot, .live, .controls, #work ul.sel > li";
   function fitPages() {
     document.querySelectorAll(".more").forEach((e) => e.remove());
     for (const id of ["work", "what", "blog", "life", "post"]) {
@@ -2038,9 +2010,9 @@ window.SITE = {
       <p class="lede">what is going on in the background?</p>
       <p>${o.intro ?? "an explorer, the orange dot, walks through a world it has never seen. everything it sees goes into a memory. a small neural network trains on that memory right now, in your browser, and the background shows what the network believes the world looks like. it is a world model, just a very small one."}</p>
       <p>${o.view}</p>
-      ${o.story ?? `<p>the memory has a budget, and the tokens slider in the bottom corner sets it. each page keeps only the text that fits, at about four characters a token. the network keeps only as many observations as the budget allows, one token each, and forgets the oldest first. slide it down and the map starts to forget. what falls out does not come back when you slide it up again.</p>
+      ${o.story ?? `<p>the memory has a budget, and the tokens slider in the bottom corner sets it. each page keeps only the text that fits, at about four characters a token, but the lists of papers and news always show in full. the network keeps only as many observations as the budget allows, one token each, and forgets the oldest first. slide it down and the map starts to forget. what falls out does not come back when you slide it up again.</p>
       <p class="live" id="live"></p>
-      <p>nothing here is recorded or faked. the numbers above are live. the error compares the network's map with the true world, which the explorer never sees whole, as a share of ${o.range ?? "the world's height range"}. when the memory shrinks, the error on all it has seen goes up: that is the forgetting. open the browser console to watch it train.</p>
+      <p>nothing here is recorded or faked. the numbers above are live. the error compares the network's map with the true world, which the explorer never sees whole, as a share of ${o.range ?? "the world's height range"}. when the memory shrinks, the error on all it has seen goes up: that is the forgetting.</p>
       <p>why? my research asks what a model should remember, and how it can keep that memory under a tight compute budget. this is a small picture of that question, for a model that has to explore.</p>`}
       <p class="small" id="spec"></p>
       <p class="small" id="credit"></p>
@@ -2093,19 +2065,17 @@ window.SITE = {
 (function () {
   const K = window.KIT, R = window.R5, X = window.R6, $ = (id) => document.getElementById(id), fmt = X.fmt, pct = X.pct;
   const BASE = document.currentScript.src; // the worker sits next to this file, wherever the page is
-  const V = 30; // bump when a worker file changes, so the browser does not use an old copy
+  const V = 31; // bump when a worker file changes, so the browser does not use an old copy
   const HIST = 240; // points in the error chart on the what? page, one each half second: two minutes
   const hist = [];
 
   /* the middle of the what? page: what the background is for */
   const story = (o) => `<p class="live" id="live"></p>
-      <p>the background joins my two lines of research in one small model.</p>
-      <p>the first is world models, and how to test them. a world model should predict what the world will show, and the fair test is to compare what it believes with what is really there. this network takes that test all the time. before each observation goes into the memory, it guesses what the explorer will find there, and a ring marks a guess that was far off. the errors above compare its whole map with the true world, which the explorer never sees whole, as a share of ${o.range}. the button at the bottom shows you that true world.</p>
-      <p>the second is memory under a budget: what should a model keep, and what can it let go? the tokens slider in the bottom corner sets one budget for two things: the text of every page, at about four characters a token, and the network's memory, at one token for each observation. when the memory is full, the oldest observation goes first, but the important ones stay, as a permanent memory. an observation is important while it is the last one the memory holds of its spot, or while the network still gets it wrong. the memory is re-read all the time to decide this, much as RefMem reassesses every entry of its memory and keeps it or evicts it for good. the faint dots on the map are the important observations it keeps.</p>
+      <p>the first line is world models, and how to test them. a world model should predict what the world will show, and the fair test is to compare what it believes with what is really there. this network takes that test all the time. before each observation goes into the memory, it guesses what the explorer will find there, and a ring marks a guess that was far off. the errors above compare its whole map with the true world, which the explorer never sees whole, as a share of ${o.range}. the button at the bottom shows you that true world.</p>
+      <p>the second is memory under a budget: what should a model keep, and what can it let go? the tokens slider in the bottom corner sets one budget for two things: the text of every page, at about four characters a token, though the lists of papers and news always stay whole, and the network's memory, at one token for each observation. when the memory is full, the oldest observation goes first, but the important ones stay, as a permanent memory. an observation is important while it is the last one the memory holds of its spot, or while the network still gets it wrong. the memory is re-read all the time to decide this, much as RefMem reassesses every entry of its memory and keeps it or evicts it for good. the faint dots on the map are the important observations it keeps.</p>
       <p class="controls" id="rule"><span>when the memory is full:</span><button type="button" data-policy="permanent" aria-pressed="true">keep the important ones</button><button type="button" data-policy="oldest" aria-pressed="false">forget the oldest, always</button></p>
       <p>try the second rule at the minimum budget, and watch the chart. the network then trains only on the last moment of the walk, so what it learned before drifts away, and the error on all it has seen ends up higher than with the first rule: that is forgetting. what falls out does not come back when you switch back, or slide the budget up again.</p>
-      <p>mars, the deep sea floor, a cave: places nobody has fully mapped, where a model would have to explore for a very long time and keep what matters. that is where i hope this goes, one day.</p>
-      <p>nothing here is recorded or faked. the numbers are live. open the browser console to watch it train.</p>`;
+      <p>nothing here is recorded or faked. the numbers are live.</p>`;
 
   /* the live numbers, with a small chart of the error on all it has seen */
   const chart = () => {

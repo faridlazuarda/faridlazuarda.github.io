@@ -2,10 +2,11 @@
 /* Design 37, Mars. Perseverance drives its real route through Jezero Crater, as NASA/JPL-Caltech recorded it
    from sol 14 to sol 2,060, sped up, over the real ground (the USGS CTX height map, at 100 m). The rover sees
    the ground within 1 km. Where NASA's record ends, it drives on by itself, for as long as the page is open: each
-   time toward the spot on screen the network knows least, a place it never saw or has forgotten. The sun crosses the sky about once a minute, so the shadows on the relief sweep
+   time toward the nearby spot the network knows least, a place it never saw or has forgotten, and across the map
+   only when everything near it is known. The sun crosses the sky about once a minute, so the shadows on the relief sweep
    slowly; it always lights the map from the top, because relief lit from below looks inside out. */
 (() => {
-  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, TRAIL = 4000; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; trail points kept
+  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, TRAIL = 300, NEAR = 4000; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; trail points kept (30 km); metres it looks around for its next goal
   let J, R, sol, cum, total, rand, view, box;
   const me = { i: 0, x: 0, y: 0, d: 0, obs: 0 };
   // after NASA's route: heading, distance driven on its own, the goal, seconds since it was picked, and the trail (a point every 100 m)
@@ -33,16 +34,22 @@
     g.stroke();
   }
   const routeAt = (k) => [R[2 * k], R[2 * k + 1]], trailAt = (k) => trail[k];
-  // the next goal: of 160 random spots on screen and on the map, the one the network knows least, nearer ones a little ahead
+  // the next goal, like a frontier explorer: of 160 random spots within NEAR metres, the one the network knows least,
+  // nearer ones ahead. Only when everything near is known does it pick from the whole screen, so it crosses the map
+  // on purpose, toward the biggest gap, instead of wandering.
   function goal() {
-    const far = Math.hypot(view.w, view.h) * view.mpp;
-    let best = -Infinity;
-    for (let q = 0; q < 160; q++) {
-      const [x, y] = view.toWorld(view.w * (0.05 + 0.9 * rand()), view.h * (0.05 + 0.9 * rand()));
-      if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
-      const s = 1 - R7.known(x, y) - (0.3 * Math.hypot(x - me.x, y - me.y)) / far;
-      if (s > best) { best = s; free.gx = x; free.gy = y; }
-    }
+    const pick = (spot, reach) => {
+      let best = -Infinity;
+      for (let q = 0; q < 160; q++) {
+        const [x, y] = spot();
+        if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+        const s = 1 - R7.known(x, y) - (0.6 * Math.hypot(x - me.x, y - me.y)) / reach;
+        if (s > best) { best = s; free.gx = x; free.gy = y; }
+      }
+      return best;
+    };
+    const near = () => { const r = NEAR * Math.sqrt(rand()), a = rand() * 6.283; return [me.x + r * Math.cos(a), me.y + r * Math.sin(a)]; };
+    if (pick(near, NEAR) < 0.15) pick(() => view.toWorld(view.w * (0.05 + 0.9 * rand()), view.h * (0.05 + 0.9 * rand())), Math.hypot(view.w, view.h) * view.mpp);
     free.t = 0;
   }
   // steer toward the goal, turning at most TURN radians a second, and pick a new goal once it is close, or once the
@@ -56,7 +63,7 @@
     free.t += dt;
     const [tx, ty] = trail[trail.length - 1];
     if (Math.hypot(me.x - tx, me.y - ty) >= 100) { trail.push([me.x, me.y]); if (trail.length > TRAIL) trail.shift(); }
-    if (Math.hypot(free.gx - me.x, free.gy - me.y) < SEE / 2 || (free.t > 1 && R7.known(free.gx, free.gy) > 0.8)) goal();
+    if (Math.hypot(free.gx - me.x, free.gy - me.y) < SEE / 2 || (free.t > 3 && R7.known(free.gx, free.gy) > 0.9)) goal();
   }
   const d = {
     seed: 37,

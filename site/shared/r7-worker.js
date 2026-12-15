@@ -533,7 +533,7 @@ self.onmessage = async (e) => {
       theme = m.theme; reduced = m.reduced;
       await D.load?.();
       R7.config.rate = D.rate ?? 30;
-      rand = rng(D.seed ?? 7);
+      rand = rng(crypto.getRandomValues(new Uint32Array(1))[0]); // a new seed each visit, so the explorer's choices differ every time
       mid = (D.range[0] + D.range[1]) / 2; half = (D.range[1] - D.range[0]) / 2;
       net = Field({ ...D.net, bounds: D.bounds, seed: D.seed ?? 7 });
       mem = Memory(MAXMEM, { bounds: D.bounds, crowd: D.crowd, keep: D.keep ?? 0.03 });

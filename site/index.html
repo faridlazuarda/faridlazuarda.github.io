@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farid Adilazuarda</title>
+<link rel="icon" type="image/svg+xml" href="shared/favicon/mars-cursor.svg">
+<meta name="description" content="Farid Adilazuarda, PhD student in AI. Memory in world models, efficient inference and evaluation.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("r5-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<link rel="preload" href="shared/fonts/red-hat-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shared/site.css?v=a03ba71f">
+<style>
+:root{--font:"Red Hat Mono",monospace;--mono:"Red Hat Mono",monospace}
+html[data-theme="dark"]{--bg:#120e0c;--ink:#ebdccf;--strong:#fff8f1;--muted:#8f7e72;--line:#2c231e;--accent:#ff7442;--veil:rgb(18 14 12/.72);--veil-m:rgb(18 14 12/.8)}
+html[data-theme="light"]{--bg:#f1e9e1;--ink:#2d221c;--strong:#000;--muted:#7d6d62;--line:#ddd0c3;--accent:#c24a1e;--veil:rgb(241 233 225/.76);--veil-m:rgb(241 233 225/.8)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fg" aria-hidden="true"></canvas>
+<div class="page">
+  <header class="top">
+    <div class="me" id="me" role="img" aria-label="Photo of Farid Adilazuarda"><canvas class="bits"></canvas><canvas class="real"></canvas></div>
+    <div class="who">
+      <h1><b>Farid</b> Adilazuarda<span class="ghost" id="ghost"></span><span class="cursor" aria-hidden="true"></span></h1>
+      <p class="role" id="role"></p>
+      <nav class="pages" aria-label="Pages"><a href="#/" data-view="home">about</a><a href="#/research" data-view="research">research</a><a href="#/life" data-view="life">life</a><a href="#/blog" data-view="blog">blog</a><a href="#/what" data-view="what">what?</a><button class="theme" id="theme" type="button"></button></nav>
+    </div>
+  </header>
+  <main id="home">
+    <p class="new"><span class="tag">new</span><a id="new">refreshable memory for long context</a><span class="when" id="newWhen"></span></p>
+    <div class="bio"><p id="bio"></p><p class="q" id="q"></p></div>
+    <aside class="door door-plain" id="door"></aside>
+    <details class="talk-box"><summary>short bio, for talks</summary><div class="talk" id="talkBio"></div></details>
+    <div class="links" id="links"></div>
+    <section id="news"><h2><b>t−1</b>news</h2><ul id="newsList"></ul></section>
+    <section id="research"><h2><b>t</b>papers</h2><div id="papers"></div></section>
+    <section id="writing"><h2><b>t+1</b>blog</h2><p class="teaser" id="teaser"></p></section>
+  </main>
+  <main id="work" hidden></main>
+  <main id="blog" hidden></main>
+  <main id="life" hidden></main>
+  <main id="what" hidden></main>
+  <main id="post" hidden></main>
+</div>
+<div class="dock"><label class="tokens"><span>tokens</span><input type="range" id="tokens" min="0" max="1000" step="1" value="500" aria-label="Token budget for this page and the background's memory"><output id="tokensOut" for="tokens"></output></label><p class="label"><span id="label" aria-hidden="true"></span> · <a href="#/what">what is this?</a></p></div>
+<script src="shared/site.js?v=1e7766ab"></script>
+<script>
+R7.page({ photo: "dither", papers: "topics", design: "mars", emoji: true, life: "page", colour: true,
+  intro: "perseverance, the orange dot, drives its real route through jezero crater on mars, as nasa recorded it from sol 14 to sol 2,060, sped up. where that record ends, it drives on by itself, for as long as this page is open, each time toward the spot the network knows least: a place it never saw, or one it has forgotten. everything it sees within 1 km goes into a memory. a small neural network trains on that memory right now, in your browser, and the background shows what the network believes the ground looks like. it is a world model, just a very small one.",
+  view: "the relief and the thin contour lines, one every 50 m of height, are the network's belief about the ground. where it still has memories, the relief is clear and the lines are solid. where it only imagines, because the rover never looked there or the memory has dropped it, the relief is faint and the lines are orange dashes. a small orange ring marks a surprise: the ground the rover saw was far from what the network expected there. the sun crosses the sky about once a minute, so the shadows move.",
+  range: "the height range of the map" });
+</script>
+</body>
+</html>

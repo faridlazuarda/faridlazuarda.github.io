@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Farid Adilazuarda</title>
+<script>
+// GitHub Pages serves this page for any address it does not have. Old addresses of the al-folio site go to the
+// matching page of the new one, everything else to the home page.
+const OLD = {"/publications": "#/research", "/blog": "#/blog", "/news": "#/", "/cv": "#/", "/teaching": "#/", "/projects": "#/research"};
+const path = location.pathname.replace(/\/+$/, "").replace(/\/index\.html$/, "");
+location.replace("/" + (OLD[path] ?? (path.startsWith("/blog/") ? "#/blog" : "#/")));
+</script>
+</head>
+<body><p><a href="/">Farid Adilazuarda</a></p></body>
+</html>

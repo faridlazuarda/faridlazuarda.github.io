@@ -89,12 +89,11 @@
     };
     const dpr = () => Math.min(2, window.devicePixelRatio || 1);
     const paintReal = () => { real.width = real.height = Math.round(size * dpr()); crop(real.getContext("2d"), real.width); };
-    // ink where the photo is light on a dark page, and where it is dark on a light page, so it stays a positive
+    // pure black and white in both themes, like a print: white where the dithered photo is light, black where it is dark
     const paintBits = (G) => {
       bits.width = bits.height = size;
-      const g = bits.getContext("2d"), img = g.createImageData(size, size), px = new Uint32Array(img.data.buffer);
-      const [r, gr, b] = R.colors().rgb("ink"), on = ((255 << 24) | (b << 16) | (gr << 8) | r) >>> 0, want = R.dark() ? 1 : 0, B = floyd(G, size);
-      for (let i = 0; i < B.length; i++) if (B[i] === want) px[i] = on; // ABGR in memory on little-endian machines
+      const g = bits.getContext("2d"), img = g.createImageData(size, size), px = new Uint32Array(img.data.buffer), B = floyd(G, size);
+      for (let i = 0; i < B.length; i++) px[i] = B[i] ? 0xffffffff : 0xff000000; // ABGR in memory on little-endian machines
       g.putImageData(img, 0, 0);
     };
     const paintDots = () => {

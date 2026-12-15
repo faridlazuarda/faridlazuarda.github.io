@@ -228,6 +228,13 @@ let mid = 0, half = 1, loss = NaN, errMem = NaN, errPast = NaN, errAll = NaN, su
 const pick = new Int32Array(BATCH), surprises = [];
 
 R7.design = (d) => (D = d);
+// how well the latest map knows world point (x, y), from 0 (never seen, or forgotten) to 1. A design can steer its
+// explorer by it. Off screen counts as known, so nobody steers there.
+R7.known = (x, y) => {
+  if (!maps) return 0;
+  const [sx, sy] = view.toScreen(x, y), i = Math.round(sx / view.cell), j = Math.round(sy / view.cell);
+  return i < 0 || j < 0 || i >= view.gw || j >= view.gh ? 1 : visNext[j * view.gw + i];
+};
 
 /* ---------- the view: the screen, its grid, and how world positions map onto it ---------- */
 function fitView(w, h, dpr) {

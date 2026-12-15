@@ -1513,15 +1513,16 @@ window.SITE = {
     }
     return bits;
   };
-  R.photo = (box, mode) => {
+  R.photo = (box, mode, colour) => { // colour: start with the real photo, and a click shows the dots
     const bits = box.querySelector(".bits"), real = box.querySelector(".real"), src = new Image();
     box.classList.toggle("plain", mode === "plain");
     box.classList.toggle("dots", mode === "halftone");
     // a short note under the photo on hover: what the dots are, and that a click shows the real photo
-    const NOTE = ["My photo with 1-bit dithering: every pixel is black or white, and the density of the dots makes the shades. Click for the real photo.", "The real photo. Click to go back to the dots."];
+    const NOTE = ["My photo with 1-bit dithering: every pixel is black or white, and the density of the dots makes the shades. Click for the real photo.", "My photo. Click to see it with 1-bit dithering, where every pixel is black or white."];
     const note = (mode === "dither" || mode === "develop") && document.createElement("span");
     if (note) { note.className = "me-note"; note.setAttribute("aria-hidden", "true"); box.appendChild(note); }
     const paintNote = () => note && (note.textContent = NOTE[box.classList.contains("show") ? 1 : 0]);
+    if (colour) box.classList.add("show");
     paintNote();
     box.addEventListener("click", () => { box.classList.toggle("show"); paintNote(); });
     let size = 0;
@@ -1694,7 +1695,7 @@ window.SITE = {
     AToM: ["AToM", 240, 240, "M131.94 29.28A91.5 91.5 0 0 1 157.95 203.26L145.09 175.05A60.5 60.5 0 0 0 127.9 60.02ZM135.1 210.25A91.5 91.5 0 0 1 31.83 144.45L61.7 136.17A60.5 60.5 0 0 0 129.98 179.67ZM28.5 120.79A91.5 91.5 0 0 1 55.87 54.74L77.6 76.85A60.5 60.5 0 0 0 59.5 120.53ZM74.95 40.36A91.5 91.5 0 0 1 108.06 29.28L112.1 60.02A60.5 60.5 0 0 0 90.21 67.34ZM120 89A31 31 0 1 1 120 151A31 31 0 1 1 120 89Z"], // the mark of atom-llm.github.io/assets/icon.svg in one colour: the dot and its four arcs
     LinkedIn: ["LinkedIn", 448, 448, "M416 0H32H416H32Q18 0 9 9Q0 19 0 32V416Q0 429 9 439Q18 448 32 448H416Q430 448 439 439Q448 429 448 416V32Q448 19 439 9Q430 0 416 0ZM135 384H69H135H69V170H136V384ZM102 141Q86 141 75 130Q64 119 64 103Q64 86 75 75Q86 64 102 64Q119 64 129 75Q140 86 141 103Q140 119 129 130Q119 141 102 141ZM384 384H318H384H318V280Q319 260 313 242Q308 225 283 223Q258 224 250 240Q243 256 244 278V384H177V170H241V199H242Q248 186 264 176Q280 165 305 165Q354 166 370 194Q386 223 384 267V384Z"],
   };
-  // o: { n, name, photo: dither|develop|halftone|plain, papers: scroll|strip|years|topics|compact, life: page|inline }
+  // o: { n, name, photo: dither|develop|halftone|plain, colour: start with the real photo, papers: scroll|strip|years|topics|compact, life: page|inline }
   R.page = (o) => {
     $("role").textContent = S.role;
     const mail = $("mail");
@@ -1705,7 +1706,7 @@ window.SITE = {
     themeBtn = $("theme");
     paintThemeButton();
     themeBtn.onclick = () => R.setTheme(R.dark() ? "light" : "dark");
-    R.photo($("me"), o.photo);
+    R.photo($("me"), o.photo, o.colour);
     R.type($("ghost"));
 
     if (!S.news[0].html.includes(S.papers[0].title)) throw new Error("the newest news item should announce the newest paper");
@@ -2146,7 +2147,7 @@ window.SITE = {
   // o: { n, name, photo, papers, view: one paragraph on how this design draws the map,
   //      and optionally intro, range, story (the middle of the what? page, with a <p id="live">) and live (stats => html) }
   X.page = (o) => {
-    R.page({ n: o.n, name: o.name, photo: o.photo, papers: o.papers, life: o.life ?? "inline", emoji: o.emoji });
+    R.page({ n: o.n, name: o.name, photo: o.photo, papers: o.papers, life: o.life ?? "inline", emoji: o.emoji, colour: o.colour });
     slider();
     what(o);
     setTimeout(fitPages);

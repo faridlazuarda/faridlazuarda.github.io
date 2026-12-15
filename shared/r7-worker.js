@@ -224,7 +224,7 @@ R7.load = async (name) => {
 let D = null, net, mem, rand, view, ctxMap, ctxFg, low, lowCtx, img;
 let theme = "dark", reduced = false, paused = false, ready = false, truthOn = false, ease = 1;
 let clock = 0, last = 0, raf = 0, lastPaint = -1e9, lastFg = -1e9, lastStats = 0, busy = 0, busyFrom = 0, busyShare = NaN;
-let N = 0, truthGrid, ones, evalBuf, knowBuf, prev, next, cur, covNext, visPrev, visNext, visCur, haloPrev, haloNext, haloCur, seen, evalIdx = 0, maps = 0, morphAt = -1e9, fadeAt = -1e9, nextLog = 4000;
+let N = 0, truthGrid, ones, evalBuf, knowBuf, prev, next, cur, covNext, visPrev, visNext, visCur, haloPrev, haloNext, haloCur, seen, evalIdx = 0, maps = 0, morphAt = -1e9, fadeAt = -1e9;
 let mid = 0, half = 1, loss = NaN, errMem = NaN, errPast = NaN, errAll = NaN, surprised = 0, fadeSteps = 0, fadedAt = 0;
 const pick = new Int32Array(BATCH), surprises = [];
 
@@ -284,12 +284,7 @@ function learn(ms, frameMs) {
   fadeSteps += net.steps - s0; // weight decay for all the steps since the last time, twice a second
   if (clock - fadedAt >= FADE_S) { net.fade(fadeSteps); fadeSteps = 0; fadedAt = clock; }
   mem.refresh(net, Math.min(REFRESH, Math.ceil((mem.size * REREAD * frameMs) / 1000)));
-  if (net.steps >= nextLog) {
-    nextLog += 4000;
-    console.log(`[background] step ${fmt(net.steps)} · loss ${loss.toFixed(4)} · memory ${fmt(mem.size)} of ${fmt(mem.cap)} tokens, keeps by ${mem.policy} · error ${pct(errMem)} where it remembers, ${pct(errPast)} on all it has seen, ${pct(errAll)} on the whole view`);
-  }
 }
-const pct = (v) => (Number.isFinite(v) ? `${Math.round(100 * v)}%` : "n/a");
 
 // a new map of what the network believes, a few rows at a time
 function evaluate(ms) {

@@ -11,7 +11,7 @@
    top, because relief lit from below looks inside out. */
 (() => {
   const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, ARC = 20, LEAD = 40, PAD = 1000, WEIGHT = 1.5, TRIES = 6, SEARCH = 20000, TRAIL = 1500, NEAR = 4000, STEEP = Math.tan((20 * Math.PI) / 180), GIVEUP = 20, EASY = 6; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; the tightest bend while driving, in metres of radius, since it drives far faster than turning in seconds allows; how far along its route it aims, in metres; how far around the start and goal the route may stray, in metres; how much the planner trusts its distance estimate (1 finds the cheapest route, more settles faster); how many goals it tries before it gives up for this frame; how many cells one search may settle; trail points kept (30 km, one every 20 m like NASA's route); metres it looks around for its next goal; the steepest ground it drives on, as a gradient; seconds before it picks a new goal anyway; how much a route prefers gentle ground to the shortest way
-  let J, R, sol, cum, total, rand, view, box;
+  let J, R, sol, cum, total, pace, rand, view, box; // pace: sols per metre over NASA's whole record
   const me = { i: 0, x: 0, y: 0, d: 0, obs: 0 };
   // after NASA's route: heading, distance driven on its own, the goal, seconds since it was picked, its route and the
   // point it is heading for on it, and the trail (a point every 20 m)
@@ -153,6 +153,7 @@
       cum = new Float64Array(sol.length);
       for (let k = 1; k < sol.length; k++) cum[k] = cum[k - 1] + Math.hypot(R[2 * k] - R[2 * k - 2], R[2 * k + 1] - R[2 * k - 1]);
       total = cum[cum.length - 1];
+      pace = (sol[sol.length - 1] - sol[0]) / total;
       const { x0, y0, w, h, cell } = J.head;
       box = [x0, y0, x0 + (w - 1) * cell, y0 + (h - 1) * cell];
       d.range = [J.lo, J.hi];
@@ -213,7 +214,8 @@
       g.fillStyle = R7.rgba(p.accent, 1);
       g.beginPath(); g.arc(x, y, 3.2, 0, 6.283); g.fill();
     },
-    status: () => (free ? `on its own, ${(free.d / 1000).toFixed(1)} km past NASA's route` : `Perseverance, sol ${sol[me.i].toLocaleString("en-US")}, ${(me.d / 1000).toFixed(1)} km driven`),
+    // on its own, the sols go on at NASA's average pace over the record, so the count keeps the speed it had
+    status: () => (free ? `on its own, sol ${Math.round(sol[sol.length - 1] + free.d * pace).toLocaleString("en-US")}, ${(free.d / 1000).toFixed(1)} km past NASA's route` : `Perseverance, sol ${sol[me.i].toLocaleString("en-US")}, ${(me.d / 1000).toFixed(1)} km driven`),
   };
   R7.design(d);
 })();

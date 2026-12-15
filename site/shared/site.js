@@ -1457,8 +1457,13 @@ window.SITE = {
   R.dark = () => root.dataset.theme === "dark";
   let themeBtn = null;
   const paintThemeButton = () => {
-    themeBtn.textContent = R.dark() ? "☼ light" : "☾ dark";
-    themeBtn.setAttribute("aria-label", R.dark() ? "Switch to the light theme" : "Switch to the dark theme");
+    // an icon of the theme a click switches to: a sun on the dark page, a moon on the light one
+    themeBtn.innerHTML = R.dark()
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    const label = R.dark() ? "Switch to the light theme" : "Switch to the dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
   };
   R.setTheme = (t) => {
     root.dataset.theme = t;
@@ -2002,9 +2007,8 @@ window.SITE = {
 
   /* ---------- the tokens slider ----------
      The slider sets a budget B in tokens. Every section starts as one line. Then, in a fixed order, the page adds
-     back what still fits in B: the bio, the invitation, the blog line and the papers one at a time. It stops at the
-     first thing that does not fit, so a bigger budget always shows more. The news always shows in full, in its own
-     box that scrolls, outside the budget. */
+     back what still fits in B: the bio, the invitation, the blog line, the news one item at a time and the papers
+     one at a time. It stops at the first thing that does not fit, so a bigger budget always shows more. */
   const tokens = (el) => el.textContent.replace(/\s+/g, " ").trim().length / 4;
   const tokensOf = (html) => { const d = document.createElement("div"); d.innerHTML = html; return tokens(d); };
   const alt = (base, html, cls = base.className) => {
@@ -2023,37 +2027,52 @@ window.SITE = {
     void want.offsetWidth; // restart the fade
     want.classList.add("swap");
   };
-  function slider() {
+  function slider(o) {
     const scholar = S.links.find((l) => l.label === "Scholar").href, post = S.posts.find((p) => p.blocks.length), ideas = S.posts.filter((p) => !p.blocks.length).length;
-    const papers = $("papers"), bio = document.querySelector("#home .bio"), door = $("door"), teaser = $("teaser");
-    const list = R.byYear(), paperHTML = list.map(R.paperItem);
+    const papers = $("papers"), newsBox = document.querySelector("#news .news-box"), newsList = $("newsList"), bio = document.querySelector("#home .bio"), door = $("door"), teaser = $("teaser");
+    const list = R.byYear(), paperHTML = list.map(R.paperItem), newsHTML = S.news.map((n) => K.newsHTML(n, { emoji: o.emoji }));
     const forms = {
       bio: [alt(bio, `<p>I work on what models should remember.</p>`), alt(bio, `<p>I'm a PhD student at the University of Edinburgh and a visiting researcher at EPFL until December 2026.</p><p class="q">${K.esc(S.question)}</p>`), bio],
       door: [alt(door, `<p>From an underrepresented group? I'm happy to talk: <a href="mailto:${S.email}">email me</a>.</p>`), door],
       teaser: [alt(teaser, `<a href="#/post/${post.slug}">${K.esc(post.title)}</a>, and ${ideas} more on the way.`), teaser],
+      news: [alt(newsBox, `<p class="one">latest: RefMem is out, ${K.date(S.news[0].date).toLowerCase()}.</p>`, ""), newsBox],
       papers: [alt(papers, `<p class="one">${list.length} papers on memory, world models, evaluation and multilingual NLP, all on <a href="${scholar}">Google Scholar</a>.</p>`, ""), alt(papers, `<div class="scroller" tabindex="0" aria-label="Newest papers, scrollable"><ul></ul></div><p class="hint"></p>`, ""), papers],
     };
-    const part = forms.papers[1], partList = part.querySelector("ul"), partHint = part.querySelector(".hint"), partCheck = R.fade(part.querySelector(".scroller"));
+    const part = forms.papers[1], partList = part.querySelector("ul"), partHint = part.querySelector(".hint"), partCheck = R.fade(part.querySelector(".scroller")), newsCheck = R.fade(newsBox);
+    const newsHint = document.createElement("p"); // under a partial news list: how much more a bigger budget shows
+    newsHint.className = "hint";
+    newsBox.after(newsHint);
     const cost = {
       fixed: ["#home .new", "#news h2", "#research h2", "#writing h2"].reduce((a, q) => a + tokens(document.querySelector(q)), 0),
       bio: forms.bio.map(tokens), door: forms.door.map(tokens), teaser: forms.teaser.map(tokens),
+      newsOne: tokens(forms.news[0]), news: newsHTML.map(tokensOf),
       papersOne: tokens(forms.papers[0]), papers: paperHTML.map(tokensOf), papersAll: tokens(papers),
     };
     const sum = (a, k) => a.slice(0, k).reduce((x, y) => x + y, 0);
-    // st: bio 0..2, door 0..1, teaser 0..1, papers = how many items (0 is the one line; all papers is the full box with tabs)
+    // st: bio 0..2, door 0..1, teaser 0..1, news and papers = how many items (0 is the one line; all papers is the full box with tabs)
     const total = (st) => cost.fixed + cost.bio[st.bio] + cost.door[st.door] + cost.teaser[st.teaser]
+      + (st.news ? sum(cost.news, st.news) : cost.newsOne)
       + (st.papers === list.length ? cost.papersAll : st.papers ? sum(cost.papers, st.papers) : cost.papersOne);
     const ups = [["bio", 1], ["door", 1], ["teaser", 1], ["bio", 2]];
-    for (let k = 1; k <= list.length; k++) ups.push(["papers", k]);
-    const none = { bio: 0, door: 0, teaser: 0, papers: 0 }, full = { bio: 2, door: 1, teaser: 1, papers: list.length };
+    for (let k = 1; k <= Math.min(3, S.news.length); k++) ups.push(["news", k]);
+    for (let k = 1; k <= 8; k++) ups.push(["papers", k]);
+    for (let k = 4; k <= S.news.length; k++) ups.push(["news", k]);
+    for (let k = 9; k <= list.length; k++) ups.push(["papers", k]);
+    const none = { bio: 0, door: 0, teaser: 0, news: 0, papers: 0 }, full = { bio: 2, door: 1, teaser: 1, news: S.news.length, papers: list.length };
     const lo = Math.ceil(total(none)), hi = Math.ceil(total(full));
     const input = $("tokens"), out = $("tokensOut");
-    let now = { ...full, papers: -1 }, first = true;
+    let now = { ...full, news: -1, papers: -1 }, first = true;
     const apply = () => {
       const B = Math.round(Math.exp(Math.log(lo) + ((Math.log(hi) - Math.log(lo)) * Number(input.value)) / Number(input.max)));
       const st = { ...none };
       for (const [key, v] of ups) { const next = { ...st, [key]: v }; if (total(next) > B) break; Object.assign(st, next); }
       for (const key of ["bio", "door", "teaser"]) show(forms[key], forms[key][st[key]], !first);
+      if (st.news !== now.news) {
+        show(forms.news, forms.news[st.news ? 1 : 0], !first);
+        if (st.news) { newsList.innerHTML = newsHTML.slice(0, st.news).join(""); newsCheck(); }
+        newsHint.hidden = !st.news || st.news === S.news.length;
+        newsHint.textContent = `The newest ${st.news} of ${S.news.length} news items. Slide the tokens up for more.`;
+      }
       if (st.papers !== now.papers) {
         const k = st.papers, f = k === list.length ? 2 : k ? 1 : 0;
         show(forms.papers, forms.papers[f], !first);
@@ -2148,7 +2167,7 @@ window.SITE = {
   //      and optionally intro, range, story (the middle of the what? page, with a <p id="live">) and live (stats => html) }
   X.page = (o) => {
     R.page({ n: o.n, name: o.name, photo: o.photo, papers: o.papers, life: o.life ?? "inline", emoji: o.emoji, colour: o.colour });
-    slider();
+    slider(o);
     what(o);
     setTimeout(fitPages);
   };
@@ -2161,7 +2180,7 @@ window.SITE = {
 (function () {
   const K = window.KIT, R = window.R5, X = window.R6, $ = (id) => document.getElementById(id), fmt = X.fmt, pct = X.pct;
   const BASE = document.currentScript.src; // the worker sits next to this file, wherever the page is
-  const V = 23; // bump when a worker file changes, so the browser does not use an old copy
+  const V = 24; // bump when a worker file changes, so the browser does not use an old copy
   const HIST = 240; // points in the error chart on the what? page, one each half second: two minutes
   const hist = [];
 
@@ -2187,7 +2206,7 @@ window.SITE = {
     + `memory: <b>${fmt(s.size)}</b> of <b>${fmt(s.cap)}</b> tokens${s.policy === "permanent" ? `, <b>${fmt(s.kept)}</b> of them important, so they stay` : ", the oldest goes first"}<br>`
     + `error: <b>${pct(s.errMem)}</b> where it remembers, <b>${pct(s.errPast)}</b> on all it has seen, <b>${pct(s.errAll)}</b> on the whole world<br>`
     + chart()
-    + `home page: <b>${fmt(X.pageTokens)}</b> tokens of text, not counting the news${Number.isFinite(s.busy) ? `<br>cost: about <b>${pct(s.busy)}</b> of one processor core, off the page's main thread` : ""}`;
+    + `home page: <b>${fmt(X.pageTokens)}</b> tokens of text${Number.isFinite(s.busy) ? `<br>cost: about <b>${pct(s.busy)}</b> of one processor core, off the page's main thread` : ""}`;
 
   const R7 = (window.R7 = {
     policy: "permanent", // when the memory is full: "permanent" (the oldest goes, but the important ones stay) or "oldest"

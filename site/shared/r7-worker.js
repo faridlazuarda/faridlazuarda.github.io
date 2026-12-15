@@ -19,6 +19,7 @@ const R7 = (self.R7 = {});
 const BATCH = 16, MAXMEM = 8192, WARM_S = 1.5, REFRESH = 96;
 const TRAIN = 0.06, EVAL = 0.04, WARM_TRAIN = 0.4; // shares of wall time the worker spends training and drawing new maps
 const MORPH = 1.1, PAINT_MS = 95, FG_MS = 33, STATS_MS = 500, FADE_S = 0.5, REREAD = 4; // REREAD: times a second each memory is re-read
+const PHONE = 600, EASE = 2; // below PHONE css px wide, the training, new maps and painting all run EASE times less, to save the battery
 R7.config = { batch: BATCH, rate: 30 };
 
 /* ---------- helpers ---------- */
@@ -221,7 +222,7 @@ R7.load = async (name) => {
 
 /* ---------- state ---------- */
 let D = null, net, mem, rand, view, ctxMap, ctxFg, low, lowCtx, img;
-let theme = "dark", reduced = false, paused = false, ready = false, truthOn = false;
+let theme = "dark", reduced = false, paused = false, ready = false, truthOn = false, ease = 1;
 let clock = 0, last = 0, raf = 0, lastPaint = -1e9, lastFg = -1e9, lastStats = 0, busy = 0, busyFrom = 0, busyShare = NaN;
 let N = 0, truthGrid, ones, evalBuf, knowBuf, prev, next, cur, covNext, visPrev, visNext, visCur, haloPrev, haloNext, haloCur, seen, evalIdx = 0, maps = 0, morphAt = -1e9, fadeAt = -1e9, nextLog = 4000;
 let mid = 0, half = 1, loss = NaN, errMem = NaN, errPast = NaN, errAll = NaN, surprised = 0, fadeSteps = 0, fadedAt = 0;
@@ -238,6 +239,7 @@ R7.known = (x, y) => {
 
 /* ---------- the view: the screen, its grid, and how world positions map onto it ---------- */
 function fitView(w, h, dpr) {
+  ease = w < PHONE ? EASE : 1;
   const f = D.fit(w, h); // { mpp: metres per css px, rot: radians, cx, cy: world point at the screen centre }
   const c = Math.cos(f.rot), s = Math.sin(f.rot);
   const cell = w < 600 ? 8 : 9, gw = Math.ceil(w / cell) + 1, gh = Math.ceil(h / cell) + 1;
@@ -489,10 +491,10 @@ function frame(now) {
   last = now;
   clock += dt;
   D.step(dt, observe);
-  learn(Math.max(0.3, ms * (clock < WARM_S ? WARM_TRAIN : TRAIN)), ms);
-  evaluate(Math.max(0.2, ms * EVAL));
-  if (maps && now - lastPaint >= PAINT_MS) { paintMap(); lastPaint = now; }
-  if (now - lastFg >= FG_MS) { drawFg(); lastFg = now; }
+  learn(Math.max(0.3, ms * (clock < WARM_S ? WARM_TRAIN : TRAIN / ease)), ms);
+  evaluate(Math.max(0.2, (ms * EVAL) / ease));
+  if (maps && now - lastPaint >= PAINT_MS * ease) { paintMap(); lastPaint = now; }
+  if (now - lastFg >= FG_MS * ease) { drawFg(); lastFg = now; }
   busy += performance.now() - t0;
   if (now - lastStats >= STATS_MS) { post(now); lastStats = now; }
   schedule();

@@ -4,15 +4,17 @@
    the ground within 1 km. Where NASA's record ends, it drives on by itself, for as long as the page is open: each
    time toward the nearby spot the network knows least, a place it never saw or has forgotten, and across the map
    only when everything near it is known. It steers by finer real ground, the USGS HiRISE height map averaged to
-   20 m (the CTX map fills where HiRISE has no data), and drives like the real rover would: along the gentler way,
-   never onto ground steeper than 20 degrees on that map (NASA's own route there never passes 21), slower uphill,
-   and it stops to turn in place for sharp turns. The sun crosses the sky about once a minute, so the shadows on
-   the relief sweep slowly; it always lights the map from the top, because relief lit from below looks inside out. */
+   20 m (the CTX map fills where HiRISE has no data), and drives like the real rover would: it plans a route to
+   each goal that takes the gentler way and never crosses ground steeper than 20 degrees on that map (NASA's own
+   route there never passes 21), then follows it, slower uphill, stopping to turn in place for sharp turns. The sun
+   crosses the sky about once a minute, so the shadows on the relief sweep slowly; it always lights the map from the
+   top, because relief lit from below looks inside out. */
 (() => {
-  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, ARC = 20, TRAIL = 1500, NEAR = 4000, STEEP = Math.tan((20 * Math.PI) / 180), GIVEUP = 20, EASY = 6; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; the tightest bend while driving, in metres of radius, since it drives far faster than turning in seconds allows; trail points kept (30 km, one every 20 m like NASA's route); metres it looks around for its next goal; the steepest ground it drives on, as a gradient; seconds before it gives up on a goal it cannot reach; how much it prefers gentle ground to the straight line, as a planner on the real rover weighs slope
+  const SEE = 1000, SPEED = 30, DAY = 70, TURN = 2.5, ARC = 20, LEAD = 40, PAD = 1000, WEIGHT = 1.5, TRIES = 6, SEARCH = 20000, TRAIL = 1500, NEAR = 4000, STEEP = Math.tan((20 * Math.PI) / 180), GIVEUP = 20, EASY = 6; // metres seen; screen px per second; seconds per sol of light; radians per second it can turn on its own; the tightest bend while driving, in metres of radius, since it drives far faster than turning in seconds allows; how far along its route it aims, in metres; how far around the start and goal the route may stray, in metres; how much the planner trusts its distance estimate (1 finds the cheapest route, more settles faster); how many goals it tries before it gives up for this frame; how many cells one search may settle; trail points kept (30 km, one every 20 m like NASA's route); metres it looks around for its next goal; the steepest ground it drives on, as a gradient; seconds before it picks a new goal anyway; how much a route prefers gentle ground to the shortest way
   let J, R, sol, cum, total, rand, view, box;
   const me = { i: 0, x: 0, y: 0, d: 0, obs: 0 };
-  // after NASA's route: heading, distance driven on its own, the goal, seconds since it was picked, and the trail (a point every 20 m)
+  // after NASA's route: heading, distance driven on its own, the goal, seconds since it was picked, its route and the
+  // point it is heading for on it, and the trail (a point every 20 m)
   let free = null, trail = [];
   // the ground it steers by on its own: the USGS HiRISE height map, averaged to 20 m, fetched when NASA's record ends
   let G = null, fetching = false;
@@ -39,60 +41,98 @@
     g.stroke();
   }
   const routeAt = (k) => [R[2 * k], R[2 * k + 1]], trailAt = (k) => trail[k];
+  // the slope of every cell of the steering map, as a gradient, worked out once when it arrives
+  let slope = null, cost = null, from = null, heap = null, key = null;
+  function prepare(g) {
+    const { w, h, cell } = g.head, z = g.z;
+    slope = new Float32Array(w * h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const l = z[j * w + Math.max(0, i - 1)], r = z[j * w + Math.min(w - 1, i + 1)], u = z[Math.max(0, j - 1) * w + i], dn = z[Math.min(h - 1, j + 1) * w + i];
+      slope[j * w + i] = Math.hypot(r - l, dn - u) / (2 * cell);
+    }
+    cost = new Float32Array(w * h); from = new Int32Array(w * h); heap = new Int32Array(8 * SEARCH + 9); key = new Float32Array(8 * SEARCH + 9); G = g; // each settled cell pushes at most 8
+  }
+  const cellOf = (x, y) => { const { w, h, cell, x0, y0 } = G.head; return Math.min(h - 1, Math.max(0, Math.round((y - y0) / cell))) * w + Math.min(w - 1, Math.max(0, Math.round((x - x0) / cell))); };
+  const pointOf = (c) => { const { w, cell, x0, y0 } = G.head; return [x0 + (c % w) * cell, y0 + Math.floor(c / w) * cell]; };
+  // a route to (gx, gy) on the steering map, the way a rover's route planner finds one: the cheapest path over cells
+  // no steeper than STEEP, where each step costs its length times 1 + EASY times its slope as a share of STEEP, so
+  // it takes the gentler way when that is not much longer. A* search, its distance estimate weighted by WEIGHT so
+  // it settles fast, kept within PAD metres around the start and the goal, and giving up after SEARCH cells, so a
+  // goal it cannot reach costs little. Returns the route's points, or null when it finds no such path.
+  function plan(gx, gy) {
+    const { w, h, cell } = G.head, s = cellOf(me.x, me.y), t = cellOf(gx, gy);
+    if (slope[t] > STEEP) return null;
+    const pad = Math.round(PAD / cell), si = s % w, sj = (s / w) | 0, ti = t % w, tj = (t / w) | 0;
+    const i0 = Math.max(0, Math.min(si, ti) - pad), i1 = Math.min(w - 1, Math.max(si, ti) + pad), j0 = Math.max(0, Math.min(sj, tj) - pad), j1 = Math.min(h - 1, Math.max(sj, tj) + pad);
+    for (let j = j0; j <= j1; j++) cost.fill(Infinity, j * w + i0, j * w + i1 + 1);
+    const est = (c) => WEIGHT * cell * Math.hypot((c % w) - ti, ((c / w) | 0) - tj);
+    let n = 0, looked = 0; // the heap holds cells with their estimated total cost; a cell is pushed again when it gets cheaper
+    const push = (c, k) => { let q = n++; while (q > 0) { const up = (q - 1) >> 1; if (key[up] <= k) break; heap[q] = heap[up]; key[q] = key[up]; q = up; } heap[q] = c; key[q] = k; };
+    let popped = 0; // the key of the cell pop() returned
+    const pop = () => { const top = heap[0]; popped = key[0]; const last = heap[--n], k = key[n]; let q = 0; for (;;) { let c = 2 * q + 1; if (c >= n) break; if (c + 1 < n && key[c + 1] < key[c]) c++; if (key[c] >= k) break; heap[q] = heap[c]; key[q] = key[c]; q = c; } heap[q] = last; key[q] = k; return top; };
+    cost[s] = 0; from[s] = -1; push(s, est(s));
+    while (n > 0) {
+      const c = pop();
+      if (popped > cost[c] + est(c) + 1e-3) continue; // an old entry: the cell was pushed again, cheaper
+      if (c === t || ++looked > SEARCH) break;
+      const ci = c % w, cj = (c / w) | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const i = ci + di, j = cj + dj;
+        if ((!di && !dj) || i < i0 || i > i1 || j < j0 || j > j1) continue;
+        const e = j * w + i;
+        if (slope[e] > STEEP) continue;
+        const k = cost[c] + cell * (di && dj ? Math.SQRT2 : 1) * (1 + (EASY * (slope[c] + slope[e])) / 2 / STEEP);
+        if (k < cost[e]) { cost[e] = k; from[e] = c; push(e, k + est(e)); }
+      }
+    }
+    if (cost[t] === Infinity) return null; // not reached, within the box or the SEARCH budget
+    const path = [];
+    for (let c = t; c !== -1; c = from[c]) path.push(pointOf(c));
+    return path.reverse();
+  }
   // the next goal, like a frontier explorer: of 160 random spots within NEAR metres, the one the network knows least,
-  // nearer ones ahead. Only when everything near is known does it pick from the whole screen, so it crosses the map
-  // on purpose, toward the biggest gap, instead of wandering.
+  // nearer ones ahead, among those the planner finds a route to. Only when everything near is known does it pick from
+  // the whole screen, so it crosses the map on purpose, toward the biggest gap, instead of wandering.
   function goal() {
     const pick = (spot, reach) => {
-      let best = -Infinity;
+      const c = [];
       for (let q = 0; q < 160; q++) {
         const [x, y] = spot();
-        if (x < box[0] || x > box[2] || y < box[1] || y > box[3] || grade(x, y) > STEEP) continue;
-        const s = 1 - R7.known(x, y) - (0.6 * Math.hypot(x - me.x, y - me.y)) / reach;
-        if (s > best) { best = s; free.gx = x; free.gy = y; }
+        if (x < box[0] || x > box[2] || y < box[1] || y > box[3] || slope[cellOf(x, y)] > STEEP) continue;
+        c.push([1 - R7.known(x, y) - (0.6 * Math.hypot(x - me.x, y - me.y)) / reach, x, y]);
       }
-      return best;
+      c.sort((p, q) => q[0] - p[0]);
+      for (const [s, x, y] of c.slice(0, TRIES)) {
+        const path = plan(x, y);
+        if (path) { free.gx = x; free.gy = y; free.path = path; free.k = 0; return s; }
+      }
+      return -Infinity;
     };
     const near = () => { const r = NEAR * Math.sqrt(rand()), a = rand() * 6.283; return [me.x + r * Math.cos(a), me.y + r * Math.sin(a)]; };
     if (pick(near, NEAR) < 0.15) pick(() => view.toWorld(view.w * (0.05 + 0.9 * rand()), view.h * (0.05 + 0.9 * rand())), Math.hypot(view.w, view.h) * view.mpp);
-    free.t = 0;
+    free.t = 0; // with no route found it keeps the one it had, or stands still, and tries again next frame
   }
-  // the steepness of the ground at (x, y), as a gradient: how far it tilts the rover, whichever way it faces
-  const grade = (x, y) => { const c = G.head.cell; return Math.hypot(G.at(x + c, y) - G.at(x - c, y), G.at(x, y + c) - G.at(x, y - c)) / (2 * c); };
-  // the slope of the ground every 20 m ahead along heading h, up to 300 m: one cell of the steering map apart
-  const LOOK = Array.from({ length: 15 }, (_, k) => 20 * (k + 1));
-  const slopes = (h) => LOOK.map((m) => grade(me.x + m * Math.cos(h), me.y + m * Math.sin(h)));
-  const ahead = (h) => Math.max(...slopes(h)); // the steepest of them
-  // steer like a rover's path planner: of 24 headings, never one whose next 300 m passes STEEP, and of the rest the
-  // cheapest, where a heading costs its angle off the goal, its turn from where the rover faces now, and EASY times
-  // the mean slope ahead, so on the real ground it bends along the gentler way instead of driving dead straight.
-  // It turns at most TURN radians a second or a bend of ARC metres radius, whichever is more, and in place when
-  // the turn is sharp. Pick a new goal once it is close, once the network already knows it from what the rover saw
-  // on the way, or after GIVEUP seconds without reaching it.
+  // follow the route: steer toward the point LEAD metres along it, turning at most TURN radians a second or a bend
+  // of ARC metres radius, whichever is more, and in place when the turn is sharp. Slower uphill. Pick a new goal at
+  // the end of the route, once the network already knows the goal from what the rover saw on the way, or after
+  // GIVEUP seconds.
   function drive(dt, metres) {
-    const want = Math.atan2(free.gy - me.y, free.gx - me.x);
-    let go = null, cheapest = Infinity, gentlest = Infinity;
-    for (let k = 0; k < 24; k++) {
-      const h = want + k * 15 * deg, g = slopes(h), top = Math.max(...g);
-      if (top < gentlest) { gentlest = top; free.out = h; }
-      if (top > STEEP) continue;
-      const cost = 1 - Math.cos(h - want) + 0.5 * (1 - Math.cos(h - free.h)) + (EASY * g.reduce((t, x) => t + x, 0)) / g.length / STEEP;
-      if (cost < cheapest) { cheapest = cost; go = h; }
-    }
-    if (go === null) go = free.out; // steep all round: the gentlest way out
-    const off = Math.atan2(Math.sin(go - free.h), Math.cos(go - free.h));
+    const path = free.path;
+    if (path) while (free.k < path.length - 1 && Math.hypot(path[free.k][0] - me.x, path[free.k][1] - me.y) < LEAD) free.k++;
+    const [tx, ty] = path ? path[free.k] : [me.x, me.y], left = Math.hypot(tx - me.x, ty - me.y);
+    const go = Math.atan2(ty - me.y, tx - me.x), off = Math.atan2(Math.sin(go - free.h), Math.cos(go - free.h));
     const most = Math.max(TURN * dt, metres / ARC);
-    free.h += Math.max(-most, Math.min(most, off));
+    if (left > 1) free.h += Math.max(-most, Math.min(most, off));
     const climb = (G.at(me.x + 100 * Math.cos(free.h), me.y + 100 * Math.sin(free.h)) - G.at(me.x, me.y)) / 100;
-    const steady = Math.abs(off) <= 45 * deg && (ahead(free.h) <= STEEP || go === free.out);
-    metres *= steady ? 1 - 0.6 * Math.min(1, Math.max(0, climb) / STEEP) : 0; // slower uphill; stop to turn in place
+    metres = Math.min(left, metres * (Math.abs(off) <= 45 * deg ? 1 - 0.6 * Math.min(1, Math.max(0, climb) / STEEP) : 0)); // stop to turn in place
     me.x += metres * Math.cos(free.h);
     me.y += metres * Math.sin(free.h);
     free.d += metres;
     free.t += dt;
-    const [tx, ty] = trail[trail.length - 1];
-    if (Math.hypot(me.x - tx, me.y - ty) >= 20) { trail.push([me.x, me.y]); if (trail.length > TRAIL) trail.shift(); }
-    if (Math.hypot(free.gx - me.x, free.gy - me.y) < SEE / 2 || (free.t > 3 && R7.known(free.gx, free.gy) > 0.9) || free.t > GIVEUP) goal();
+    const [lx, ly] = trail[trail.length - 1];
+    if (Math.hypot(me.x - lx, me.y - ly) >= 20) { trail.push([me.x, me.y]); if (trail.length > TRAIL) trail.shift(); }
+    const end = !path || (free.k === path.length - 1 && left < LEAD);
+    if (end || (free.t > 3 && R7.known(free.gx, free.gy) > 0.9) || free.t > GIVEUP) goal();
   }
   const d = {
     seed: 37,
@@ -105,7 +145,7 @@
     exaggeration: 4,
     prewalk: 35,
     surprise: 0.2,
-    spec: "the world is the real ground of Jezero Crater on Mars, from the USGS height maps (the network learns them at 100 m). the rover drives NASA's record of Perseverance's route, sped up, and sees the ground within 1 km. where the record ends, it drives on by itself, each time toward the spot on screen the network knows least, steering by the HiRISE heights at 20 m.",
+    spec: "the world is the real ground of Jezero Crater on Mars, from the USGS height maps (the network learns them at 100 m). the rover drives NASA's record of Perseverance's route, sped up, and sees the ground within 1 km. where the record ends, it drives on by itself, each time toward the spot on screen the network knows least, planning its route on the HiRISE heights at 20 m.",
     credit: "Route: NASA/JPL-Caltech. Height maps: USGS Astrogeology, Mars 2020 CTX and HiRISE DTM mosaics.",
     async load() {
       J = await R7.load("jezero");
@@ -133,11 +173,11 @@
       if (free) drive(dt, metres);
       else if (me.d + metres < total) [me.x, me.y, me.i] = at((me.d += metres));
       else if (!G) { // the end of NASA's record: it waits there until the finer ground has arrived
-        if (!fetching) { fetching = true; R7.load("jezero-drive").then((g) => (G = g)); }
+        if (!fetching) { fetching = true; R7.load("jezero-drive").then(prepare); }
         [me.x, me.y, me.i] = at((me.d = total));
       } else { // from here on it drives by itself
         const n = sol.length - 1;
-        free = { h: Math.atan2(R[2 * n + 1] - R[2 * n - 1], R[2 * n] - R[2 * n - 2]), d: 0, gx: me.x, gy: me.y, t: 0 };
+        free = { h: Math.atan2(R[2 * n + 1] - R[2 * n - 1], R[2 * n] - R[2 * n - 2]), d: 0, gx: me.x, gy: me.y, t: 0, path: null, k: 0 };
         trail = [[me.x, me.y]];
         goal();
       }

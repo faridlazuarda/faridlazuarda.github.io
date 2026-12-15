@@ -1439,7 +1439,8 @@ window.SITE = {
     paintNote();
     box.addEventListener("click", () => { box.classList.toggle("show"); paintNote(); });
     let size = 0;
-    const crop = (g, n) => { const side = src.width * 0.62; g.drawImage(src, src.width * 0.18, src.height * 0.15, side, side, 0, 0, n, n); };
+    // me-face.jpg is the face of me.jpg (from 18% across and 15% down, 62% of its width), at 272 px, twice the largest size shown
+    const crop = (g, n) => g.drawImage(src, 0, 0, n, n);
     const greys = (n) => {
       const c = document.createElement("canvas");
       c.width = c.height = n;
@@ -1496,7 +1497,7 @@ window.SITE = {
       addEventListener("r5theme", () => draw(false));
       new ResizeObserver(() => { if (Math.round(box.clientWidth) !== size) draw(false); }).observe(box);
     };
-    src.src = S.photo;
+    src.src = new URL("me-face.jpg", BASE).href;
   };
 
   /* ---------- papers ---------- */
@@ -1652,7 +1653,10 @@ window.SITE = {
 
     $("blog").innerHTML = R.blogHTML(o.life === "inline");
     if ($("work")) $("work").innerHTML = R.researchHTML();
-    if ($("talkBio")) $("talkBio").innerHTML = `<figure><img src="${new URL("me.jpg", BASE).href}" alt="Photo of Farid Adilazuarda" width="120" height="120"><a href="${new URL("me-full.jpg", BASE).href}" download="Farid_Adilazuarda.jpg">download photo</a></figure><p>${K.esc(S.bioTalk)}</p>`;
+    if ($("talkBio")) $("talkBio").innerHTML = `<figure><img data-src="${new URL("me.jpg", BASE).href}" alt="Photo of Farid Adilazuarda" width="120" height="120"><a href="${new URL("me-full.jpg", BASE).href}" download="Farid_Adilazuarda.jpg">download photo</a></figure><p>${K.esc(S.bioTalk)}</p>`;
+    // the photo in the closed short-bio box loads only when the box is opened: browsers fetch even "lazy" images there
+    const talk = $("talkBio")?.closest("details");
+    if (talk) talk.addEventListener("toggle", () => { const img = talk.querySelector("img[data-src]"); if (talk.open && img) { img.src = img.dataset.src; img.removeAttribute("data-src"); } });
     if (o.life === "page") $("life").innerHTML = `<h2 class="page-title"><b>~/</b>life</h2>${R.lifeHTML()}`;
     else $("life").remove();
     R.route();
@@ -2089,7 +2093,7 @@ window.SITE = {
 (function () {
   const K = window.KIT, R = window.R5, X = window.R6, $ = (id) => document.getElementById(id), fmt = X.fmt, pct = X.pct;
   const BASE = document.currentScript.src; // the worker sits next to this file, wherever the page is
-  const V = 26; // bump when a worker file changes, so the browser does not use an old copy
+  const V = 27; // bump when a worker file changes, so the browser does not use an old copy
   const HIST = 240; // points in the error chart on the what? page, one each half second: two minutes
   const hist = [];
 

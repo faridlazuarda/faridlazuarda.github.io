@@ -2093,7 +2093,7 @@ window.SITE = {
 (function () {
   const K = window.KIT, R = window.R5, X = window.R6, $ = (id) => document.getElementById(id), fmt = X.fmt, pct = X.pct;
   const BASE = document.currentScript.src; // the worker sits next to this file, wherever the page is
-  const V = 27; // bump when a worker file changes, so the browser does not use an old copy
+  const V = 28; // bump when a worker file changes, so the browser does not use an old copy
   const HIST = 240; // points in the error chart on the what? page, one each half second: two minutes
   const hist = [];
 

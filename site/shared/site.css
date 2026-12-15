@@ -1,3 +1,82 @@
+/* Shared base for the simple one-column designs. Each design sets these variables, picks its fonts,
+   and adds its one live element. */
+:root {
+  --bg: #fafaf8; --ink: #16171a; --muted: #6b6d72; --line: #e4e4e0; --accent: #3451e0;
+  --font: system-ui, sans-serif; --head: var(--font); --mono: ui-monospace, Menlo, monospace;
+  --size: 17px; --w: 640px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--size)/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 65%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+.page { position: relative; z-index: 1; max-width: var(--w); margin: 0 auto; padding: 80px 24px 90px; }
+.nav { display: flex; justify-content: space-between; gap: 16px; font: 13px var(--mono); color: var(--muted); margin: 0 0 64px; }
+.nav a { text-decoration: none; }
+.nav span a { margin-left: 16px; }
+h1 { font: 600 32px/1.15 var(--head); letter-spacing: -.01em; margin: 0 0 6px; }
+.role { color: var(--muted); margin: 0 0 24px; }
+.bio p { margin: 0 0 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 14px var(--mono); margin: 16px 0 0; }
+section { margin-top: 56px; }
+h2 { font: 600 12.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.news-item { display: grid; grid-template-columns: 78px 1fr; gap: 14px; padding: 5px 0; }
+.news-item time { font: 12.5px/2.1 var(--mono); color: var(--muted); white-space: nowrap; }
+.news-place { display: none; }
+.paper { padding: 9px 0; }
+.paper-venue { font: 12px var(--mono); color: var(--muted); }
+.paper > .paper-venue { display: block; }
+.paper-title { font-weight: 600; text-decoration: none; }
+a.paper-title:hover { text-decoration: underline; }
+.paper-authors { color: var(--muted); font-size: .88em; line-height: 1.5; }
+.paper-authors .me { color: var(--ink); font-weight: 600; }
+.paper-extra { display: flex; gap: 12px; font: 12px var(--mono); color: var(--accent); margin-top: 2px; }
+.more { margin-top: 10px; font: 13px var(--mono); background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.more:hover { color: var(--accent); }
+.post-item { padding: 7px 0; }
+.post-item .post-title { font-weight: 600; text-decoration: none; }
+.post-item a.post-title:hover { text-decoration: underline; }
+.is-idea .post-title { color: var(--muted); font-weight: 400; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 12px var(--mono); color: var(--muted); }
+.post-status { display: none; }
+.post-summary { margin: 2px 0 0; font-size: .9em; color: var(--muted); }
+footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .86em; color: var(--muted); }
+/* the post view */
+.post-kicker { font: 12px var(--mono); color: var(--muted); margin: 0 0 14px; }
+.post h1 { font-size: 34px; margin: 0 0 10px; }
+.post .post-meta { margin: 0 0 32px; }
+.post-body { line-height: 1.75; }
+.post-body p { margin: 0 0 16px; }
+.post-body h2 { font: 600 21px/1.3 var(--head); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 36px 0 8px; }
+.post-body .sidenote { font-size: .86em; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 14px; margin: 0 0 18px; }
+.post-body .math { margin: 18px 0; font-size: 1.1em; overflow-x: auto; }
+.post-body .code { font: 13.5px/1.6 var(--mono); background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 8px; padding: 14px 16px; overflow: auto; }
+.post-body blockquote { margin: 24px 0; padding-left: 16px; border-left: 3px solid var(--accent); font-style: italic; }
+.post-body .fig { margin: 26px 0; color: var(--muted); }
+.post-body figcaption { font-size: .85em; margin-top: 6px; }
+.post-foot { margin-top: 40px; font: 13px var(--mono); }
+@media (max-width: 600px) {
+  .page { padding: 40px 18px 70px; }
+  .nav { margin-bottom: 40px; }
+  .news-item { grid-template-columns: 1fr; gap: 0; }
+  .news-item time { line-height: 1.6; }
+}
+
+/* Shared base for the round-4 designs: one live background fills the window behind a plain column of text.
+   A soft veil in the page colour sits behind the text, so it stays readable over the moving picture. */
+#bg { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+html, body { overflow-x: clip; }
+.page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -90px; right: -90px; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--veil) 90px, var(--veil) calc(100% - 90px), transparent); }
+.status { font: 13px/1.5 var(--mono); color: var(--muted); margin: 0 0 26px; }
+.q { font-style: italic; }
+.note { font: 12px/1.6 var(--mono); color: var(--muted); margin: 48px 0 0; }
+.label { position: fixed; left: 12px; bottom: 12px; z-index: 2; font: 11.5px/1.3 var(--mono); color: var(--muted); background: var(--veil); padding: 4px 7px; border-radius: 5px; pointer-events: none; }
+@media (max-width: 600px) {
+  .page::before { left: 0; right: 0; background: var(--veil-m, var(--veil)); }
+}
+
 /* Round 5: Rollout's look (monospace, orange, the name typed out) with a header in the style of
    ljvmiranda921.github.io (photo left; name, role, email and pages right), light and dark themes,
    a paper list that scrolls inside its own box, and separate pages for writing and life.
@@ -24,6 +103,9 @@ a { text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .me.show .real { opacity: 1; }
 .me.plain .real { opacity: 1; filter: grayscale(1) contrast(1.05); }
 .me.plain.show .real { filter: none; }
+.me-note { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: 260px; padding: 8px 10px; font: 12px/1.5 var(--mono); color: var(--ink); background: var(--veil-m, var(--bg)); border: 1px solid var(--line); border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.me:hover .me-note { opacity: 1; }
+@media (hover: none) { .me-note { display: none; } }
 .who h1 { font: 400 20px/1.5 var(--mono); margin: 0; min-height: 3em; }
 .who h1 b { font-weight: 700; color: var(--strong); }
 .ghost { color: var(--accent); }
@@ -147,4 +229,42 @@ h2 small { color: var(--muted); font-size: 12px; margin-left: 6px; }
   .hobbies dd { margin-bottom: 8px; }
   .compact .info { padding-left: 0; }
   .label { position: relative; left: auto; bottom: auto; width: fit-content; margin: -44px 18px 24px; } /* at the end of the page, so it never covers text */
+}
+
+/* Round 6 and 7: the tokens slider, the short forms of each section, and the what? page. Load after r5.css. */
+/* the dock: the tokens slider and the background's label, small and quiet, in the bottom-left corner */
+.dock { position: fixed; left: 12px; bottom: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: min(300px, calc(100vw - 24px));
+  font: 11.5px/1.35 var(--mono); color: var(--muted); background: var(--veil); padding: 4px 8px 5px; border-radius: 5px; }
+.dock .label { position: static; width: auto; margin: 0; padding: 0; background: none; }
+.tokens { display: flex; align-items: center; gap: 7px; margin: 0; font: inherit; color: var(--muted); opacity: .65; transition: opacity .2s; }
+.dock:hover .tokens, .tokens:focus-within { opacity: 1; }
+.tokens input { width: 104px; height: 12px; margin: 0; accent-color: var(--muted); cursor: pointer; }
+.tokens output { font-variant-numeric: tabular-nums; }
+#fg { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+.one { margin: 0; }
+.swap { animation: swap .35s ease; }
+@keyframes swap { from { opacity: 0; } }
+
+.what p { margin: 0 0 14px; }
+#work [hidden], #what [hidden], #blog [hidden], #life [hidden], #post [hidden] { display: none !important; }
+.more { font: 12px/1.6 var(--mono); color: var(--muted); margin: 14px 0; }
+.what .live { font: 12.5px/1.75 var(--mono); color: var(--muted); border-left: 2px solid var(--line); padding: 2px 0 2px 13px; margin: 22px 0; }
+.what .live b { color: var(--ink); font-weight: 400; font-variant-numeric: tabular-nums; }
+.what .small { font-size: 12.5px; color: var(--muted); }
+.what .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.what .controls span { font: 12.5px var(--mono); color: var(--muted); align-self: center; }
+.what #rule { margin: 0 0 14px; }
+.what .spark { display: block; width: 240px; max-width: 100%; height: 32px; margin: 8px 0 2px; overflow: visible; }
+.what .spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.what .spark line { stroke: var(--line); stroke-width: 1; }
+.dock .label a { color: inherit; }
+.dock .label a:hover { color: var(--accent); }
+.what button, .back { font: 12.5px var(--mono); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; cursor: pointer; }
+.what button:hover, .back:hover { color: var(--accent); border-color: var(--accent); }
+.what button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+body.bare .page { visibility: hidden; }
+.back { position: fixed; top: 16px; left: 16px; z-index: 3; background: var(--veil); }
+
+@media (max-width: 600px) {
+  .dock { position: relative; left: auto; bottom: auto; width: fit-content; margin: -40px 18px 24px; }
 }

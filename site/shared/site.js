@@ -1604,9 +1604,9 @@ window.SITE = {
       ? `<li><span class="when">${K.date(p.date).toLowerCase()}</span><div><a class="post-title" href="#/post/${p.slug}">${K.esc(p.title)}</a><p class="post-summary">${K.esc(p.summary)}</p><div class="post-meta"><span>${K.minutes(p)} min read</span>${p.tags.map((t) => `<span>#${t}</span>`).join("")}</div></div></li>`
       : `<li class="is-idea"><span class="when">soon</span><div><span class="post-title">${K.esc(p.title)}</span><div class="post-meta"><span>not written yet</span></div></div></li>`;
   const SHOTS = [["matterhorn", "Matterhorn"], ["night-sky", "Night sky"], ["kyoto-lantern", "Kyoto"], ["diving", "Diving"], ["arjuno", "Arjuno, East Java"], ["cherry-blossoms", "Cherry blossoms, Japan"]];
-  const HOBBIES = [["photography", "mountains, night skies and streets"], ["diving", "scuba"], ["hiking", "Arjuno in East Java, 3,339 m"], ["tennis", ""], ["food", "wherever I travel"]];
+  const HOBBIES = [["photography", "mountains, night skies and streets"], ["diving", "PADI Open Water Diver"], ["hiking", "Arjuno in East Java, 3,339 m"], ["tennis", ""], ["travel", "25 countries in Asia, Africa, Europe and America"], ["food", "Basque food above all, txuleta and pintxos"]];
   R.lifeHTML = () =>
-    `<p class="lede">Outside research I take photos, dive, hike, play tennis, and look for good food wherever I travel. All photos here are mine.</p><div class="shots">${SHOTS
+    `<p class="lede">Outside research I take photos, dive, hike, play tennis, and look for good food wherever I travel. I have been to 25 countries across Asia, Africa, Europe and America. All photos here are mine.</p><div class="shots">${SHOTS
       .map(([f, cap]) => `<figure><img src="${new URL(`hobbies/${f}.jpg`, BASE).href}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`)
       .join("")}</div><dl class="hobbies">${HOBBIES.map(([k, v]) => `<dt>${k}</dt><dd>${v || "&nbsp;"}</dd>`).join("")}</dl>`;
   // like ljvmiranda921.github.io/research: what the research is about, in the words of the about page, then selected papers

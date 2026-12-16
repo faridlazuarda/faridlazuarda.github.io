@@ -365,7 +365,7 @@ window.SITE = {
    "year": 2026,
    "url": "https://openreview.net/pdf?id=50yXR3Uui7",
    "code": "",
-   "selected": false,
+   "selected": true,
    "topic": "memory",
    "note": ""
   },
@@ -383,7 +383,7 @@ window.SITE = {
    "year": 2026,
    "url": "https://openreview.net/pdf?id=rcR66RU5u1",
    "code": "",
-   "selected": false,
+   "selected": true,
    "topic": "memory",
    "note": ""
   },
@@ -458,7 +458,7 @@ window.SITE = {
    "year": 2025,
    "url": "https://arxiv.org/pdf/2505.05408",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "multi",
    "note": ""
   },
@@ -540,7 +540,7 @@ window.SITE = {
    "year": 2025,
    "url": "https://arxiv.org/pdf/2410.12705",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "eval",
    "note": "Best Theme Paper, NAACL 2025"
   },
@@ -663,7 +663,7 @@ window.SITE = {
    "year": 2025,
    "url": "https://arxiv.org/pdf/2505.16408",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "multi",
    "note": ""
   },
@@ -682,7 +682,7 @@ window.SITE = {
    "year": 2025,
    "url": "https://arxiv.org/pdf/2502.18148",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "multi",
    "note": ""
   },
@@ -740,7 +740,7 @@ window.SITE = {
    "year": 2024,
    "url": "https://arxiv.org/pdf/2403.15412",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "eval",
    "note": ""
   },

@@ -113,10 +113,52 @@ window.SITE = {
    "what": "Visiting researcher, NLP Lab, EPFL"
   }
  ],
- "honours": [
-  "Best Theme Paper, NAACL 2025",
-  "Outstanding Reviewer, EMNLP 2024",
-  "Microsoft AFMR grant"
+ "awards": [
+  {
+   "what": "Travel Award, Context Beyond Window workshop",
+   "who": "COLM 2026",
+   "year": 2026
+  },
+  {
+   "what": "Gift for a multicultural world-model benchmark, co-written with Edoardo Ponti as PI",
+   "who": "Google DeepMind",
+   "year": 2026
+  },
+  {
+   "what": "32,000 A100 GPU hours for permanent-memory research, co-written with Edoardo Ponti as PI",
+   "who": "NVIDIA",
+   "year": 2026
+  },
+  {
+   "what": "NatWest PhD Studentship",
+   "who": "University of Edinburgh",
+   "year": 2025
+  },
+  {
+   "what": "Best Theme Paper Award, for WorldCuisines",
+   "who": "NAACL 2025",
+   "year": 2025
+  },
+  {
+   "what": "Outstanding Reviewer",
+   "who": "EMNLP 2024",
+   "year": 2024
+  },
+  {
+   "what": "Grant for evaluating cultural awareness and bias in foundation models, co-written with Monojit Choudhury as PI",
+   "who": "Microsoft AFMR",
+   "year": 2024
+  },
+  {
+   "what": "Erasmus+ Scholarship, for a semester exchange",
+   "who": "University of Zagreb",
+   "year": 2023
+  },
+  {
+   "what": "Finalist, Data Mining Competition, top 20 of 300+ teams",
+   "who": "GEMASTIK 13",
+   "year": 2020
+  }
  ],
  "posts": [
   {
@@ -1570,7 +1612,8 @@ window.SITE = {
   // like ljvmiranda921.github.io/research: what the research is about, in the words of the about page, then selected papers
   R.researchHTML = () => {
     const scholar = S.links.find((l) => l.label === "Scholar").href, sel = S.papers.filter((p) => p.selected);
-    return `<h2 class="page-title"><b>~/</b>research</h2>${S.bio.slice(1, 3).map((b) => `<p>${b}</p>`).join("")}<h2 class="page-title sub"><b>~/</b>selected papers</h2><p class="lede">${sel.length} papers that reflect what I work on now. All ${S.papers.length} are on <a href="${scholar}">Google Scholar</a>.</p><ul class="sel">${sel.map(R.paperItem).join("")}</ul>`;
+    return `<h2 class="page-title"><b>~/</b>research</h2>${S.bio.slice(1, 3).map((b) => `<p>${b}</p>`).join("")}<h2 class="page-title sub"><b>~/</b>selected papers</h2><p class="lede">${sel.length} papers that reflect what I work on now. All ${S.papers.length} are on <a href="${scholar}">Google Scholar</a>.</p><ul class="sel">${sel.map(R.paperItem).join("")}</ul>`
+      + `<h2 class="page-title sub"><b>~/</b>awards, grants and fellowships</h2><ul class="awards">${S.awards.map((a) => `<li>${K.esc(a.what)}. <i>${K.esc(a.who)}</i>.${a.year ? ` ${a.year}.` : ""}</li>`).join("")}</ul>`;
   };
   R.blogHTML = (withLife) => {
     const written = S.posts.filter((p) => p.blocks.length), ideas = S.posts.filter((p) => !p.blocks.length);
@@ -1617,6 +1660,9 @@ window.SITE = {
     const mail = $("mail"); // a design without this line shows the email as the first icon instead
     if (mail) { mail.href = `mailto:${S.email}`; mail.textContent = S.email; }
     if ($("cv")) $("cv").href = S.links.find((l) => l.label === "CV").href;
+    const papersHead = document.querySelector("#research h2");
+    if (papersHead) papersHead.insertAdjacentHTML("beforeend", `<small>all on <a href="${S.links.find((l) => l.label === "Scholar").href}">Google Scholar</a></small>`);
+    if ($("copy")) $("copy").textContent = `© ${new Date().getFullYear()} ${S.name}`;
     if (o.life !== "page") document.querySelector('.pages a[data-view="life"]').remove();
     themeBtn = $("theme");
     paintThemeButton();

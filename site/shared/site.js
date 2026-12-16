@@ -32,10 +32,6 @@ window.SITE = {
    "href": "https://www.linkedin.com/in/faridlazuarda"
   },
   {
-   "label": "AToM",
-   "href": "https://atom-llm.github.io/"
-  },
-  {
    "label": "CV",
    "href": "https://faridlazuarda.github.io/assets/pdf/Farid_Adilazuarda_CV.pdf"
   }
@@ -1636,7 +1632,6 @@ window.SITE = {
   const ICONS = {
     Scholar: ["Google Scholar", 344, 384, "M324 43Q330 44 330 53V182Q330 185 328.5 187.5Q327 190 324.5 191.5Q322 193 319 193H315Q313 193 310.5 191.5Q308 190 306.5 187.5Q305 185 305 182V53Q305 43 311 43V26L254 72Q255 73 255 74Q256 75 256 75Q264 89 264 109Q264 124 258.5 136.5Q253 149 246 156.5Q239 164 231.5 170.5Q224 177 218.5 184Q213 191 213 198Q213 205 220 212.5Q227 220 237 228Q246 235 256 244Q266 252 272.5 266Q279 280 279 296Q279 318 268 335.5Q257 353 239 363.5Q221 374 201 379Q181 384 161 384Q148 384 135 382Q122 380 109 375Q96 370 86 362.5Q76 355 69.5 343.5Q63 332 63 317Q63 300 72.5 285.5Q82 271 98 261Q126 244 184 240Q171 223 171 208Q171 200 175 190Q168 191 161 191Q129 191 107.5 170.5Q86 150 86 118Q86 115 86 112H0L130 0H344L324 15ZM200 253Q196 252 190 252Q175 252 161 255Q147 258 133.5 263.5Q120 269 111.5 280.5Q103 292 103 308Q103 322 110.5 333.5Q118 345 130 351.5Q142 358 155 361Q169 365 182 365Q210 365 229.5 352.5Q249 340 249 314Q249 309 247.5 304Q246 299 244.5 295Q243 291 239 286Q235 282 232 279Q230 276 224 271Q218 266 216.5 265Q215 264 208 259Q201 254 200 253ZM224 131Q224 114 218 95Q212 76 198.5 61Q185 46 167 46Q147 46 136.5 60.5Q126 75 126 95Q126 113 131.5 131Q137 149 150.5 163.5Q164 178 182 178Q202 178 213 164.5Q224 151 224 131Z"],
     X: ["X", 460, 416, "M362 0H433H362H433L279 176L460 416H318L207 271L80 416H9L174 228L0 0H145L246 133L362 0ZM337 374H377H337H377L124 40H82L337 374Z"],
-    AToM: ["AToM", 240, 240, "M131.94 29.28A91.5 91.5 0 0 1 157.95 203.26L145.09 175.05A60.5 60.5 0 0 0 127.9 60.02ZM135.1 210.25A91.5 91.5 0 0 1 31.83 144.45L61.7 136.17A60.5 60.5 0 0 0 129.98 179.67ZM28.5 120.79A91.5 91.5 0 0 1 55.87 54.74L77.6 76.85A60.5 60.5 0 0 0 59.5 120.53ZM74.95 40.36A91.5 91.5 0 0 1 108.06 29.28L112.1 60.02A60.5 60.5 0 0 0 90.21 67.34ZM120 89A31 31 0 1 1 120 151A31 31 0 1 1 120 89Z"], // the mark of atom-llm.github.io/assets/icon.svg in one colour: the dot and its four arcs
     LinkedIn: ["LinkedIn", 448, 448, "M416 0H32H416H32Q18 0 9 9Q0 19 0 32V416Q0 429 9 439Q18 448 32 448H416Q430 448 439 439Q448 429 448 416V32Q448 19 439 9Q430 0 416 0ZM135 384H69H135H69V170H136V384ZM102 141Q86 141 75 130Q64 119 64 103Q64 86 75 75Q86 64 102 64Q119 64 129 75Q140 86 141 103Q140 119 129 130Q119 141 102 141ZM384 384H318H384H318V280Q319 260 313 242Q308 225 283 223Q258 224 250 240Q243 256 244 278V384H177V170H241V199H242Q248 186 264 176Q280 165 305 165Q354 166 370 194Q386 223 384 267V384Z"],
   };
   // o: { n, name, photo: dither|develop|halftone|plain, colour: start with the real photo, papers: scroll|strip|years|topics|compact, life: page|inline }
@@ -1661,14 +1656,14 @@ window.SITE = {
     $("bio").innerHTML = K.bioShortHTML();
     $("q").textContent = S.question;
     $("door").innerHTML = `<p>${K.noEmoji(S.bio[3])}</p>`;
-    $("links").innerHTML = S.links
+    $("links").innerHTML = `<a class="cv-link" href="${S.links.find((l) => l.label === "CV").href}">CV</a>` + S.links
       .filter((l) => l.label !== "CV")
       .map((l) => {
         if (!ICONS[l.label]) throw new Error(`no icon for the ${l.label} link`);
         const [name, w, h, d] = ICONS[l.label];
         return `<a href="${l.href}" aria-label="${name}" title="${name}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg></a>`;
       })
-      .join("") + `<a class="cv-link" href="${S.links.find((l) => l.label === "CV").href}">CV</a>`;
+      .join("");
     // all the news, in a box that scrolls like the papers
     const newsList = $("newsList"), newsBox = document.createElement("div");
     newsBox.className = "scroller news-box";

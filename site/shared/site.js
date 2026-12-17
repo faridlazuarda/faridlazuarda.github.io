@@ -210,7 +210,7 @@ window.SITE = {
  "news": [
   {
    "date": "2026-12-17",
-   "html": "Our paper <a href=\"https://openreview.net/forum?id=AoHomCFH7p\">\"Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning\"</a> with Izaaz Inhar, Faeyza Rishad Ardi and Muhammad Reza Qorib is accepted to <a href=\"https://iclr.cc/\">ICLR 2027</a> 🎉",
+   "html": "Our paper <a href=\"https://openreview.net/forum?id=AoHomCFH7p\">\"Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning\"</a> is accepted to <a href=\"https://iclr.cc/\">ICLR 2027</a> 🎉",
    "place": "",
    "id": "iclr27"
   },

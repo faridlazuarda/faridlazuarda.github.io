@@ -209,6 +209,12 @@ window.SITE = {
  ],
  "news": [
   {
+   "date": "2026-12-17",
+   "html": "Our paper <a href=\"https://openreview.net/forum?id=AoHomCFH7p\">\"Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning\"</a> with Izaaz Inhar, Faeyza Rishad Ardi and Muhammad Reza Qorib is accepted to <a href=\"https://iclr.cc/\">ICLR 2027</a> 🎉",
+   "place": "",
+   "id": "iclr27"
+  },
+  {
    "date": "2026-12-06",
    "html": "New preprint: <a href=\"https://arxiv.org/abs/2612.10052\">\"Training at Long Context via an Adaptive-Size Refreshable Memory\"</a> with <a href=\"https://pnawrot.com/\">Piotr Nawrot</a> and <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, part of the <a href=\"https://atom-llm.github.io/\">AToM project</a>. RefMem turns the KV cache into an adaptive-size recurrent state, in training as well as inference (<a href=\"https://x.com/faridlazuarda/status/2129954697624670368\">thread</a>) 🧠",
    "place": "",
@@ -313,6 +319,23 @@ window.SITE = {
  ],
  "papers": [
   {
+   "id": "inhar2027merge",
+   "title": "Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning",
+   "authors": [
+    "Izaaz Inhar",
+    "Faeyza Rishad Ardi",
+    "Muhammad Reza Qorib",
+    "Farid Adilazuarda"
+   ],
+   "venue": "ICLR",
+   "year": 2027,
+   "url": "https://openreview.net/pdf?id=AoHomCFH7p",
+   "code": "",
+   "selected": true,
+   "topic": "memory",
+   "note": ""
+  },
+  {
    "id": "adilazuarda2026refmem",
    "title": "Training at Long Context via an Adaptive-Size Refreshable Memory",
    "authors": [
@@ -383,7 +406,7 @@ window.SITE = {
    "year": 2026,
    "url": "https://openreview.net/pdf?id=rcR66RU5u1",
    "code": "",
-   "selected": true,
+   "selected": false,
    "topic": "memory",
    "note": ""
   },

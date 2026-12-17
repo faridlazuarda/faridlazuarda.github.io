@@ -319,6 +319,22 @@ window.SITE = {
  ],
  "papers": [
   {
+   "id": "adilazuarda2026refmem",
+   "title": "Training at Long Context via an Adaptive-Size Refreshable Memory",
+   "authors": [
+    "Farid Adilazuarda",
+    "Piotr Nawrot",
+    "Edoardo M. Ponti"
+   ],
+   "venue": "Preprint",
+   "year": 2026,
+   "url": "https://arxiv.org/pdf/2612.10052",
+   "code": "https://github.com/atom-llm/atom",
+   "selected": true,
+   "topic": "memory",
+   "note": ""
+  },
+  {
    "id": "inhar2027merge",
    "title": "Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning",
    "authors": [
@@ -331,22 +347,6 @@ window.SITE = {
    "year": 2027,
    "url": "https://openreview.net/pdf?id=AoHomCFH7p",
    "code": "",
-   "selected": true,
-   "topic": "memory",
-   "note": ""
-  },
-  {
-   "id": "adilazuarda2026refmem",
-   "title": "Training at Long Context via an Adaptive-Size Refreshable Memory",
-   "authors": [
-    "Farid Adilazuarda",
-    "Piotr Nawrot",
-    "Edoardo M. Ponti"
-   ],
-   "venue": "Preprint",
-   "year": 2026,
-   "url": "https://arxiv.org/pdf/2612.10052",
-   "code": "https://github.com/atom-llm/atom",
    "selected": true,
    "topic": "memory",
    "note": ""
@@ -1673,9 +1673,10 @@ window.SITE = {
     R.photo($("me"), o.photo, o.colour);
     R.type($("ghost"));
 
-    if (!S.news[0].html.includes(S.papers[0].title)) throw new Error("the newest news item should announce the newest paper");
+    const newsOfNew = S.news.find((n) => n.html.includes(S.papers[0].title)); // the banner shows the first paper, which need not be the newest news
+    if (!newsOfNew) throw new Error("a news item should announce the first paper");
     $("new").href = S.papers[0].url;
-    $("newWhen").textContent = `${S.papers[0].venue.toLowerCase()}, ${K.date(S.news[0].date).toLowerCase()}`;
+    $("newWhen").textContent = `${S.papers[0].venue.toLowerCase()}, ${K.date(newsOfNew.date).toLowerCase()}`;
     $("bio").innerHTML = K.bioShortHTML();
     $("q").textContent = S.question;
     $("door").innerHTML = `<p>${K.noEmoji(S.bio[3])}</p>`;

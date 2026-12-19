@@ -1004,11 +1004,14 @@ window.SITE = {
   };
   K.papers = ({ selected = false, topic = null, limit = 99 } = {}) =>
     S.papers.filter((p) => (!selected || p.selected) && (!topic || p.topic === topic)).slice(0, limit);
+  // Venue and year as one label: accent colour for accepted papers, grey for preprints.
+  K.venueHTML = (p) =>
+    `<span class="paper-venue venue-name${p.venue === "Preprint" ? " preprint" : ""}">${K.esc(p.venue)} ${p.year}</span>`;
   K.paperHTML = (p, o = {}) => {
     const title = p.url
       ? `<a class="paper-title" href="${p.url}">${K.esc(p.title)}</a>`
       : `<span class="paper-title">${K.esc(p.title)}</span>`;
-    const venue = `<span class="paper-venue">${K.esc(p.venue)} ${p.year}</span>`;
+    const venue = K.venueHTML(p);
     const extra = [
       p.note && `<span class="paper-note">${K.esc(p.note)}</span>`,
       p.soon && `<span class="paper-soon">coming soon</span>`,
@@ -1553,7 +1556,7 @@ window.SITE = {
   const title = (p) => (p.url ? `<a class="paper-title" href="${p.url}">${K.esc(p.title)}</a>` : `<span class="paper-title">${K.esc(p.title)}</span>`);
   const extra = (p) => [p.soon && "coming soon", p.url && `<a href="${p.url}">paper</a>`, p.code && `<a href="${p.code}">code</a>`].filter(Boolean).join(" · ");
   const item = (p) =>
-    `<li class="paper"><span class="paper-venue">${K.esc(p.venue)} ${p.year}</span>${title(p)}<div class="paper-authors">${K.authors(p, 6)}</div>${extra(p) ? `<div class="paper-extra">${extra(p)}</div>` : ""}</li>`;
+    `<li class="paper">${K.venueHTML(p)}${title(p)}<div class="paper-authors">${K.authors(p, 6)}</div>${extra(p) ? `<div class="paper-extra">${extra(p)}</div>` : ""}</li>`;
   // The fade at the bottom of a box says "there is more". It goes away at the end.
   const fade = (sc) => {
     const check = () => sc.classList.toggle("at-end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4);
@@ -1568,7 +1571,7 @@ window.SITE = {
       fade(box.querySelector(".scroller"));
     } else if (style === "strip") {
       box.innerHTML = `<div class="strip" tabindex="0" aria-label="All papers, scroll sideways"><ol>${list
-        .map((p) => `<li class="card"><span class="paper-venue">${K.esc(p.venue)} ${p.year}</span>${title(p)}<div class="paper-authors">${K.authors(p, 3)}</div></li>`)
+        .map((p) => `<li class="card">${K.venueHTML(p)}${title(p)}<div class="paper-authors">${K.authors(p, 3)}</div></li>`)
         .join("")}</ol></div><p class="hint"><button type="button" data-d="-1" aria-label="Scroll back">←</button><button type="button" data-d="1" aria-label="Scroll on">→</button>${n} papers, newest first</p>`;
       const strip = box.querySelector(".strip");
       box.querySelectorAll(".hint button").forEach((b) => (b.onclick = () => strip.scrollBy({ left: Number(b.dataset.d) * 488, behavior: "smooth" })));

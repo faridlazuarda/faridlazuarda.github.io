@@ -216,7 +216,7 @@ window.SITE = {
   },
   {
    "date": "2026-12-06",
-   "html": "New preprint: <a href=\"https://arxiv.org/abs/2612.10052\">\"Training at Long Context via an Adaptive-Size Refreshable Memory\"</a> with <a href=\"https://pnawrot.com/\">Piotr Nawrot</a> and <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, part of the <a href=\"https://atom-llm.github.io/\">AToM project</a>. RefMem turns the KV cache into an adaptive-size recurrent state, in training as well as inference (<a href=\"https://x.com/faridlazuarda/status/2129954697624670368\">thread</a>) 🧠",
+   "html": "New preprint: <a href=\"https://arxiv.org/abs/2612.10052\">\"Training at Long Context via an Adaptive-Size Refreshable Memory\"</a> with <a href=\"https://pnawrot.com/\">Piotr Nawrot</a> and <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, part of the <a href=\"https://atom-llm.github.io/\">AToM project</a>. RefMem turns the KV cache into an adaptive-size recurrent state, in training as well as inference (<a href=\"https://x.com/faridlazuarda/status/2129954697624670368\">thread</a>) 🧠 <a class=\"news-badge\" href=\"https://atom-llm.github.io/blog/refmem/\"><img src=\"shared/atom.svg\" alt=\"AToM\">RefMem</a>",
    "place": "",
    "id": "refmem26"
   },

@@ -208,9 +208,10 @@ section > h2::after { content: ""; flex: 1; align-self: center; border-top: 1px 
 .compact .info { padding: 0 0 12px 54px; font-size: .9em; color: var(--muted); }
 
 /* blog and life pages */
-.page-title { font: 400 20px/1.4 var(--mono); margin: 0 0 6px; color: var(--strong); }
+.page-title { display: flex; align-items: baseline; font: 400 20px/1.4 var(--mono); margin: 0 0 6px; color: var(--strong); }
 .page-title b { color: var(--accent); font-weight: 400; margin-right: 4px; }
 .page-title.sub { margin-top: 56px; }
+.page-title::after { content: ""; flex: 1; align-self: center; border-top: 1px solid var(--line); margin-left: 14px; }
 .lede { color: var(--muted); margin: 0 0 22px; }
 .posts li { display: grid; grid-template-columns: 78px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .posts .when { font: 12px/2 var(--mono); color: var(--muted); }

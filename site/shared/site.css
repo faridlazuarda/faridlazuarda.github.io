@@ -207,7 +207,7 @@ section > h2 { display: flex; align-items: baseline; font-size: 18px; color: var
 .compact .info { padding: 0 0 12px 54px; font-size: .9em; color: var(--muted); }
 
 /* blog and life pages */
-.page-title { display: flex; align-items: baseline; font: 400 20px/1.4 var(--mono); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--strong); }
+.page-title { font: 400 20px/1.4 var(--mono); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--strong); }
 .page-title b { color: var(--accent); font-weight: 400; margin-right: 4px; }
 .page-title.sub { margin-top: 56px; }
 .lede { color: var(--muted); margin: 0 0 22px; }

@@ -156,7 +156,7 @@ section { margin-top: 64px; }
 h2 { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13.5px; }
 h2 b { color: var(--accent); font-weight: 400; margin-right: 6px; }
 h2 small { color: var(--muted); font-size: 12px; margin-left: 6px; }
-section > h2 { display: flex; align-items: baseline; font-size: 18px; color: var(--strong); margin-bottom: 20px; padding-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+section > h2 { display: flex; align-items: baseline; font-size: 18px; color: var(--strong); margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
 .paper-title, .post-item .post-title { color: var(--strong); font-weight: 400; }
 .teaser { margin: 0; }
 .teaser .when { color: var(--muted); font-size: 12px; }
@@ -207,7 +207,7 @@ section > h2 { display: flex; align-items: baseline; font-size: 18px; color: var
 .compact .info { padding: 0 0 12px 54px; font-size: .9em; color: var(--muted); }
 
 /* blog and life pages */
-.page-title { display: flex; align-items: baseline; font: 400 20px/1.4 var(--mono); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--strong); }
+.page-title { display: flex; align-items: baseline; font: 400 20px/1.4 var(--mono); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--strong); }
 .page-title b { color: var(--accent); font-weight: 400; margin-right: 4px; }
 .page-title.sub { margin-top: 56px; }
 .lede { color: var(--muted); margin: 0 0 22px; }

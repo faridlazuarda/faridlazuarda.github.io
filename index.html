@@ -60,5 +60,17 @@ R7.page({ photo: "dither", papers: "topics", design: "mars", emoji: true, life: 
   view: "the relief and the thin contour lines, one every 50 m of height, are the network's belief about the ground. where it still has memories, the relief is clear and the lines are solid. where it only imagines, because the rover never looked there or the memory has dropped it, the relief is faint and the lines are orange dashes. a small orange ring marks a surprise: the ground the rover saw was far from what the network expected there. the sun crosses the sky about once a minute, so the shadows move.",
   range: "the height range of the map" });
 </script>
+<script>
+// Visitor counts: https://faridlazuarda.goatcounter.com. Pages are hash routes, so #/research counts as /research.
+window.goatcounter = { path: () => "/" + location.hash.replace(/^#\/?/, "") };
+addEventListener("hashchange", () => window.goatcounter.count?.());
+// Clicks on links that leave the site, and on the CV. Listens on the document because the lists are redrawn.
+for (const type of ["click", "auxclick"]) document.addEventListener(type, (e) => {
+  const a = e.target.closest("a[href^='http']");
+  if (!a || e.button > 1 || (a.host === location.host && !a.pathname.endsWith(".pdf"))) return;
+  window.goatcounter.count?.({ event: true, path: "click " + a.host + a.pathname + a.search, title: a.textContent.trim() || a.title });
+});
+</script>
+<script data-goatcounter="https://faridlazuarda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

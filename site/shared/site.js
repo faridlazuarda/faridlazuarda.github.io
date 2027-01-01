@@ -8,10 +8,10 @@ window.SITE = {
  "role": "PhD student in AI at the University of Edinburgh",
  "visiting": "Visiting researcher at EPFL, Sep to Dec 2026",
  "question": "What should a model remember, and how can it keep that memory under a tight compute budget?",
- "bioTalk": "Farid Adilazuarda is a PhD student in AI at the University of Edinburgh, advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, working on long-term memory in world models, efficient inference and evaluation as part of the AToM project. From September to December 2026, Farid is a visiting researcher at EPFL. Earlier, Farid was a research assistant at MBZUAI in Abu Dhabi and a visiting researcher at the UKP Lab at TU Darmstadt. Outside of work, Farid enjoys photography, diving and hiking.",
- "bioShort": "I'm grateful to be advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, and I'm a visiting researcher at EPFL with Antoine Bosselut until December 2026. I work on memory in foundation models and world models, efficient inference, and evaluation.",
+ "bioTalk": "Farid Adilazuarda is a PhD student in AI at the University of Edinburgh, advised by Edoardo Ponti, Alexandra Birch and Ivan Titov, working on long-term memory in world models, efficient inference and evaluation as part of the AToM project. From September to December 2026, Farid was a visiting researcher at EPFL. Earlier, Farid was a research assistant at MBZUAI in Abu Dhabi and a visiting researcher at the UKP Lab at TU Darmstadt. Outside of work, Farid enjoys photography, diving and hiking.",
+ "bioShort": "I'm grateful to be advised by Edoardo Ponti, Alexandra Birch and Ivan Titov. I work on memory in foundation models and world models, efficient inference, and evaluation. From September to December 2026, I was a visiting researcher at EPFL with Antoine Bosselut.",
  "bio": [
-  "I’m a PhD student at the <a href=\"https://www.ed.ac.uk/\">University of Edinburgh</a>, where I’m very fortunate to be advised by <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, <a href=\"https://sites.google.com/view/alexandra-birch/\">Alexandra Birch</a>, and <a href=\"http://ivan-titov.org/\">Ivan Titov</a>. I’m a member of the <a href=\"https://informatics.ed.ac.uk/ilcc\">Institute for Language, Cognition and Computation (ILCC)</a> and the <a href=\"https://edinburghnlp.inf.ed.ac.uk/\">Edinburgh NLP Group</a>, and I work on the <a href=\"https://atom-llm.github.io/\">AToM project</a> (Adaptive Tokenization and Memory) led by Edoardo Ponti. From September to December 2026 I’m a visiting researcher at <a href=\"https://www.epfl.ch/\">EPFL</a>, hosted by <a href=\"https://atcbosselut.github.io/\">Antoine Bosselut</a>.",
+  "I’m a PhD student at the <a href=\"https://www.ed.ac.uk/\">University of Edinburgh</a>, where I’m very fortunate to be advised by <a href=\"https://ducdauge.github.io/\">Edoardo Ponti</a>, <a href=\"https://sites.google.com/view/alexandra-birch/\">Alexandra Birch</a>, and <a href=\"http://ivan-titov.org/\">Ivan Titov</a>. I’m a member of the <a href=\"https://informatics.ed.ac.uk/ilcc\">Institute for Language, Cognition and Computation (ILCC)</a> and the <a href=\"https://edinburghnlp.inf.ed.ac.uk/\">Edinburgh NLP Group</a>, and I work on the <a href=\"https://atom-llm.github.io/\">AToM project</a> (Adaptive Tokenization and Memory) led by Edoardo Ponti. From September to December 2026 I was a visiting researcher at <a href=\"https://www.epfl.ch/\">EPFL</a>, hosted by <a href=\"https://atcbosselut.github.io/\">Antoine Bosselut</a>.",
   "My research asks a big question: <strong>\"What should a model remember, and how can it keep that memory under a tight compute budget?\"</strong> I work on <strong>long-term memory mechanisms in world models</strong>, <strong>efficient inference</strong>, and <strong>evaluation</strong>. Currently, I study <strong>adaptive memory compression</strong> for long-context models (see <a href=\"https://arxiv.org/abs/2612.10052\">RefMem</a>), and I am building a culturally grounded video and world-model benchmark.",
   "Before Edinburgh, I was a Research Assistant at <a href=\"https://mbzuai.ac.ae/\">MBZUAI</a> in Abu Dhabi and a visiting researcher at the <a href=\"https://www.informatik.tu-darmstadt.de/ukp\">UKP Lab, TU Darmstadt</a>, where I worked on multilingual, multicultural, and parameter-efficient NLP. Those are topics I still enjoy discussing!",
   "I know how much research success can depend on access and opportunity. If you’re from an underrepresented group and think a conversation might help, feel free to reach out by <a href=\"mailto:farid.adilazuarda@ed.ac.uk\">email</a>."
@@ -1446,7 +1446,7 @@ window.SITE = {
   };
 
   /* ---------- the name, typed out as in Rollout ---------- */
-  const FUTURES = [" works on memory in world models", " asks what a model should remember", " is visiting EPFL until December", " is writing about refreshable memory"];
+  const FUTURES = [" works on memory in world models", " asks what a model should remember", " is writing about refreshable memory"];
   R.type = (el) => {
     if (K.reduced) { el.textContent = FUTURES[0]; return; }
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1995,7 +1995,7 @@ window.SITE = {
     const post = S.posts.find((p) => p.blocks.length), ideas = S.posts.filter((p) => !p.blocks.length).length;
     const bio = document.querySelector("#home .bio"), door = $("door"), teaser = $("teaser"), papers = $("papers"), newsBox = document.querySelector("#news .news-box");
     const forms = {
-      bio: [alt(bio, `<p>I work on what models should remember.</p>`), alt(bio, `<p>I'm a visiting researcher at EPFL until December 2026.</p><p class="q">${K.esc(S.question)}</p>`), bio],
+      bio: [alt(bio, `<p>I work on what models should remember.</p>`), alt(bio, `<p>I work on memory in foundation models and world models, efficient inference, and evaluation.</p><p class="q">${K.esc(S.question)}</p>`), bio],
       door: [alt(door, `<p>From an underrepresented group? I'm happy to talk: <a href="mailto:${S.email}">email me</a>.</p>`), door],
       teaser: [alt(teaser, `<a href="#/post/${post.slug}">${K.esc(post.title)}</a>${ideas ? `, and ${ideas} more on the way` : ""}.`), teaser],
     };

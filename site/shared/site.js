@@ -210,7 +210,7 @@ window.SITE = {
  "news": [
   {
    "date": "2027-01-01",
-   "html": "My papers have passed <a href=\"https://scholar.google.com/citations?user=YBP6plkAAAAJ\">1,000 citations on Google Scholar</a>, with an h-index of 11 🎉",
+   "html": "My papers have passed <a href=\"https://scholar.google.com/citations?user=YBP6plkAAAAJ\">1k citations on Google Scholar</a> 🎉",
    "place": "",
    "id": "citations1k"
   },

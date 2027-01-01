@@ -209,6 +209,12 @@ window.SITE = {
  ],
  "news": [
   {
+   "date": "2027-01-01",
+   "html": "My papers have passed <a href=\"https://scholar.google.com/citations?user=YBP6plkAAAAJ\">1k citations on Google Scholar</a>. Grateful to all my co-authors 🎉",
+   "place": "",
+   "id": "citations1k"
+  },
+  {
    "date": "2026-12-17",
    "html": "Our paper <a href=\"https://openreview.net/forum?id=AoHomCFH7p\">\"Merge Then Drop, Adaptive KV Cache Compaction for Long-Context Reasoning\"</a> is accepted to <a href=\"https://iclr.cc/\">ICLR 2027</a> 🎉",
    "place": "",
